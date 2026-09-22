@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Detection | Smart Agro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+            border-bottom: 3px solid #56ab2f;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #2d5016;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #56ab2f;
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #56ab2f;
+        }
+
+        .nav-links a:hover::after {
+            width: 80%;
+        }
+
+        .nav-links a.active {
+            background: rgba(86, 171, 47, 0.1);
+            color: #56ab2f;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.8rem;
+            background: none;
+            border: none;
+            color: #2d5016;
+            cursor: pointer;
+        }
+
+        /* HERO */
+        .hero {
+            height: 400px;
+            background: linear-gradient(rgba(45, 80, 22, 0.7),
+                    rgba(86, 171, 47, 0.5)),
+                url("https://images.unsplash.com/photo-1598514982845-1a53c0d1b41b?w=1200") center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.3;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero p {
+            color: white;
+            font-size: 1.4rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MAIN SECTION */
+        .detect-container {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .detect-layout {
+            display: flex;
+            gap: 4rem;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 4rem;
+            border-radius: 40px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+            border: 3px solid rgba(86, 171, 47, 0.2);
+        }
+
+        /* IMAGE */
+        .detect-image {
+            flex: 1;
+            position: relative;
+            text-align: center;
+        }
+
+        .detect-image::before {
+            content: '🔍';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .detect-image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(86, 171, 47, 0.4);
+            border: 5px solid rgba(86, 171, 47, 0.3);
+            transition: all 0.4s ease;
+        }
+
+        .detect-image img:hover {
+            transform: scale(1.05) rotate(-2deg);
+            box-shadow: 0 30px 70px rgba(86, 171, 47, 0.5);
+        }
+
+        /* OPTIONS */
+        .detect-options {
+            flex: 1;
+        }
+
+        .detect-options h2 {
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            font-weight: 800;
+        }
+
+        .upload-box {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .option-card {
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e9 100%);
+            padding: 2rem;
+            flex: 1;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 2px solid rgba(86, 171, 47, 0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(86, 171, 47, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+        }
+
+        .option-card:hover::before {
+            left: 100%;
+        }
+
+        .option-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(86, 171, 47, 0.3);
+            border-color: #56ab2f;
+        }
+
+        .option-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: #2d5016;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-card input[type="file"] {
+            display: none;
+        }
+
+        .option-card label {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 2px dashed #56ab2f;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            display: block;
+            color: #2d5016;
+            font-weight: 600;
+        }
+
+        .option-card label:hover {
+            border-color: #2d5016;
+            background: #f8fff9;
+        }
+
+        .detect-btn {
+            padding: 1.2rem 3.5rem;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(243, 156, 18, 0.4);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+
+            /* ✅ ADD THESE */
+            display: block;
+            margin: 2rem auto;
+        }
+
+
+        .detect-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .detect-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .detect-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(243, 156, 18, 0.6);
+        }
+
+        .detect-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview-box {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 1rem;
+        }
+
+        .preview-box p {
+            color: #2d5016;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        /* HOW TO USE */
+        .how-to-use {
+            padding: 5rem 5%;
+            background: white;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-top: 3rem;
+        }
+
+        .how-to-use h2 {
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            font-weight: 800;
+        }
+
+        .use-cards {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .use-card {
+            flex: 1;
+            max-width: 300px;
+            padding: 2.5rem;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e9 100%);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            border: 3px solid rgba(86, 171, 47, 0.2);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .use-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            border-radius: 50%;
+            opacity: 0.2;
+            transition: all 0.4s ease;
+        }
+
+        .use-card:hover::before {
+            width: 80px;
+            height: 80px;
+            top: -15px;
+        }
+
+        .use-card:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 25px 60px rgba(86, 171, 47, 0.3);
+            border-color: #56ab2f;
+        }
+
+        .use-card-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .use-card:hover .use-card-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .use-card h3 {
+            color: #2d5016;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .use-card p {
+            font-size: 1.05rem;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+        .footer {
+            background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%);
+            color: white;
+            text-align: center;
+            padding: 3.5rem 5%;
+            margin-top: 4rem;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer h3 {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .footer p {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+
+        .footer span {
+            font-size: 1rem;
+            opacity: 0.85;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 968px) {
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                flex-direction: column;
+                background: rgba(255, 255, 255, 0.98);
+                width: 100%;
+                padding: 2rem;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                transition: left 0.3s ease;
+            }
+
+            .nav-links.active {
+                left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .detect-layout {
+                flex-direction: column;
+                padding: 2.5rem;
+            }
+
+            .upload-box {
+                flex-direction: column;
+            }
+
+            .use-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .detect-options h2 {
+                font-size: 2rem;
+            }
+
+            .how-to-use h2 {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* ===== LOGIN-STYLE POPUP FOR DISEASE RESULT ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-box {
+            background: white;
+            width: 90%;
+            max-width: 420px;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-box h2 {
+            color: #56ab2f;
+            margin-bottom: 1rem;
+        }
+
+        .modal-box p {
+            font-size: 1.1rem;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .modal-btn {
+            margin-top: 1.5rem;
+            padding: 0.7rem 2.5rem;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #56ab2f, #2d5016);
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">🌱 Smart Agro</div>
+        <button class="mobile-menu-btn" onclick="toggleMenu()">☰</button>
+        <nav class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="disease.html">Plant Disease Detection</a>
+            <a href="weather.html">Weather Advisory</a>
+            <a href="soil.html">Soil & Moisture</a>
+            <a href="govt-schemes.html">Govt Schemes</a>
+            <a href="contact.html">Contact Us</a>
+        </nav>
+
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>🔬 Plant Disease Detection</h1>
+            <p>AI-Powered Diagnosis for Healthier Crops</p>
+        </div>
+    </section>
+
+    <!-- MAIN -->
+    <section class="detect-container">
+        <div class="detect-layout">
+
+            <div class="detect-image">
+                <img src="https://i.pinimg.com/736x/d9/b7/56/d9b75687e97492ad3614b7f8adf34bb4.jpg"
+                    alt="Plant Leaf Disease" id="previewImage">
+            </div>
+
+            <div class="detect-options">
+                <h2>Upload Plant Image</h2>
+
+                <div class="upload-box">
+                    <div class="option-card">
+                        <h3>📁 Gallery</h3>
+                        <input type="file" accept="image/*" id="galleryInput" onchange="handleImageUpload(event)">
+                        <label for="galleryInput">Choose from Gallery</label>
+                    </div>
+
+                    <div class="option-card">
+                        <h3>📷 Camera</h3>
+                        <input type="file" accept="image/*" capture="environment" id="cameraInput"
+                            onchange="handleImageUpload(event)">
+                        <label for="cameraInput">Take Photo</label>
+                    </div>
+                </div>
+
+                <div class="preview-box" id="previewBox" style="display: none;">
+                    <p id="fileName"></p>
+                </div>
+
+                <button class="detect-btn" id="detectBtn" onclick="detectDisease()">🔍 Detect Disease</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HOW TO USE -->
+    <section class="how-to-use">
+        <h2>How It Works</h2>
+
+        <div class="use-cards">
+            <div class="use-card">
+                <div class="use-card-icon">📤</div>
+                <h3>1. Upload</h3>
+                <p>Select or capture a clear image of the affected plant leaf.</p>
+            </div>
+
+            <div class="use-card">
+                <div class="use-card-icon">🤖</div>
+                <h3>2. Analysis</h3>
+                <p>Our AI analyzes the image to detect disease patterns.</p>
+            </div>
+
+            <div class="use-card">
+                <div class="use-card-icon">✅</div>
+                <h3>3. Results</h3>
+                <p>Get instant diagnosis with treatment recommendations.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <h3>🌿 Smart Agro</h3>
+        <p>Empowering Farmers Through Technology</p>
+        <span>© 2025 Smart Agro | Academic Project</span>
+    </footer>
+    <!-- ===== DISEASE RESULT POPUP ===== -->
+    <div id="customModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 id="modalTitle"></h2>
+            <p id="modalText"></p>
+            <button class="modal-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+    <script>
+        let uploadedFile = null;
+
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedFile = file;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                    document.getElementById('previewBox').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function detectDisease() {
+            if (!uploadedFile) {
+                showModal("Warning", "Please upload an image first!");
+
+                return;
+            }
+
+            const btn = document.getElementById('detectBtn');
+            btn.textContent = '🔄 Analyzing...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append("image", uploadedFile);
+
+            fetch("http://raspberrypi.local:5000/predict", {
+                method: "POST",
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    btn.textContent = '🔍 Detect Disease';
+                    btn.disabled = false;
+
+                    if (data.error) {
+                        showModal("Error", data.error);
+                    } else {
+                        showModal(
+                            "Prediction Result",
+                            "Disease: " + data.disease +
+                            "\nConfidence: " + data.confidence + "%"
+                        );
+
+                    }
+                })
+                .catch(error => {
+                    btn.textContent = '🔍 Detect Disease';
+                    btn.disabled = false;
+                    showModal(
+                        "Server Error",
+                        "Make sure Raspberry Pi API is running."
+                    );
+
+                    console.error(error);
+                });
+        }
+        // ===== POPUP FUNCTIONS =====
+        function showModal(title, message) {
+            document.getElementById("modalTitle").textContent = title;
+            document.getElementById("modalText").textContent = message;
+            document.getElementById("customModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("customModal").style.display = "none";
+        }
+
+    </script>
+
+</body>
+
+</html>

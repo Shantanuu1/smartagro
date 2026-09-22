@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agro</title>
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    min-height: 100vh;
+    color: #333;
+    position: relative;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* HEADER */
+.header {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(15px);
+    padding: 1.2rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+    border-bottom: 3px solid #56ab2f;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #2d5016;
+    font-weight: 600;
+    position: relative;
+    transition: all 0.3s ease;
+    padding: 0.5rem 0;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.nav-links a:hover {
+    color: #56ab2f;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.login-icon {
+    cursor: pointer;
+    font-size: 1rem;
+    color: #2d5016;
+    transition: all 0.3s ease;
+    padding: 0.5rem 0;
+    font-weight: 600;
+    position: relative;
+}
+
+.login-icon::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.login-icon:hover {
+    color: #56ab2f;
+}
+
+.login-icon:hover::after {
+    width: 100%;
+}
+/* HERO */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5rem 5%;
+    gap: 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-left {
+    flex: 1;
+    animation: fadeInLeft 1s ease;
+}
+
+.hero-left h1 {
+    font-size: 3.8rem;
+    color: white;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+    text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+    font-weight: 800;
+}
+
+.hero-left p {
+    font-size: 1.3rem;
+    color: rgba(255, 255, 255, 0.95);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.hero-left button {
+    padding: 1.2rem 3rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 30px rgba(243, 156, 18, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-left button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.hero-left button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.hero-left button:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 45px rgba(243, 156, 18, 0.6);
+}
+
+.hero-right {
+    flex: 1;
+    animation: fadeInRight 1s ease;
+    position: relative;
+}
+
+.hero-right img {
+    width: 100%;
+    border-radius: 30px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+    transition: all 0.4s ease;
+    border: 5px solid rgba(255, 255, 255, 0.3);
+}
+
+.hero-right img:hover {
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+/* ABOUT */
+.about {
+    display: flex;
+    align-items: center;
+    gap: 5rem;
+    padding: 5rem 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 40px;
+    margin-top: 4rem;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 1;
+    border: 3px solid rgba(86, 171, 47, 0.2);
+}
+
+.about::before {
+    content: '🌾';
+    position: absolute;
+    top: -30px;
+    right: 50px;
+    font-size: 4rem;
+    opacity: 0.3;
+}
+
+.about-text {
+    flex: 1;
+}
+
+.about-text h2 {
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+}
+
+.about-text p {
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: #555;
+    margin-bottom: 1.2rem;
+}
+
+.about img {
+    flex: 1;
+    max-width: 500px;
+    border-radius: 30px;
+    box-shadow: 0 20px 50px rgba(86, 171, 47, 0.3);
+    transition: all 0.4s ease;
+    border: 4px solid rgba(86, 171, 47, 0.2);
+}
+
+.about img:hover {
+    transform: rotate(-3deg) scale(1.08);
+    box-shadow: 0 25px 60px rgba(86, 171, 47, 0.4);
+}
+
+/* FEATURES */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 3rem;
+    padding: 5rem 5%;
+    max-width: 1400px;
+    margin: 4rem auto;
+    position: relative;
+    z-index: 1;
+}
+
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 25px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid transparent;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(86, 171, 47, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.feature-card:hover::before {
+    left: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-15px) scale(1.03);
+    box-shadow: 0 25px 60px rgba(86, 171, 47, 0.25);
+    border-color: #56ab2f;
+}
+
+.feature-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-bottom: 1.8rem;
+    transition: all 0.3s ease;
+    border: 3px solid rgba(86, 171, 47, 0.2);
+}
+
+.feature-card:hover img {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(86, 171, 47, 0.3);
+}
+
+.feature-card h3 {
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.feature-card p {
+    font-size: 1.05rem;
+    color: #666;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+.footer {
+    background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%);
+    color: white;
+    text-align: center;
+    padding: 3.5rem 5%;
+    margin-top: 4rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.2);
+}
+
+.footer h3 {
+    font-size: 2.2rem;
+    margin-bottom: 0.8rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.footer p {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    opacity: 0.95;
+}
+
+.footer span {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+
+/* LOGIN MODAL */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    padding: 3rem;
+    border-radius: 30px;
+    width: 90%;
+    max-width: 450px;
+    position: relative;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+    animation: slideIn 0.4s ease-out;
+    border: 3px solid rgba(86, 171, 47, 0.3);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-80px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #666;
+    background: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+    background: rgba(86, 171, 47, 0.1);
+    color: #56ab2f;
+    transform: rotate(90deg);
+}
+
+.modal-content h2 {
+    background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 2rem;
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: #2d5016;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 15px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #56ab2f;
+    box-shadow: 0 0 0 4px rgba(86, 171, 47, 0.1);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(86, 171, 47, 0.3);
+    margin-top: 1rem;
+}
+
+.submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(86, 171, 47, 0.4);
+}
+
+.toggle-form {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #666;
+    font-size: 1rem;
+}
+
+.toggle-form a {
+    color: #56ab2f;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.toggle-form a:hover {
+    color: #2d5016;
+    text-decoration: underline;
+}
+
+.form-container {
+    display: none;
+}
+
+.form-container.active {
+    display: block;
+}
+
+/* LOGIN GATE START */
+/* Locks the page content behind a blur when not logged in */
+#pageContent.locked {
+    filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+}
+/* LOGIN GATE END */
+
+/* ANIMATIONS */
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-80px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(80px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* RESPONSIVE */
+@media (max-width: 968px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-left h1 {
+        font-size: 2.8rem;
+    }
+
+    .about {
+        flex-direction: column;
+        text-align: center;
+        gap: 3rem;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-left h1 {
+        font-size: 2.2rem;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .about-text h2 {
+        font-size: 2rem;
+    }
+
+    .modal-content {
+        padding: 2rem;
+    }
+
+    .modal-content h2 {
+        font-size: 1.8rem;
+    }
+}
+/* ===============================
+   MOBILE & TABLET GRID FIX
+   =============================== */
+
+/* Tablets (≤ 1024px) */
+@media (max-width: 1024px) {
+
+    .hero {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+    }
+
+    .hero-right img {
+        max-width: 90%;
+        margin: 0 auto;
+    }
+
+    .about {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+    }
+
+    .about img {
+        margin: 0 auto;
+        max-width: 80%;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+
+    .nav-links {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        gap: 1rem;
+        text-align: center;
+    }
+}
+
+/* Mobile (≤ 600px) */
+@media (max-width: 600px) {
+
+    body {
+        overflow-x: hidden;
+    }
+
+    .header {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    .nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+    }
+
+    .hero {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 3rem 1.5rem;
+    }
+
+    .hero-left h1 {
+        font-size: 2.1rem;
+    }
+
+    .hero-left p {
+        font-size: 1.05rem;
+    }
+
+    .hero-right img {
+        width: 100%;
+        border-radius: 20px;
+    }
+
+    .about {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 3rem 1.5rem;
+    }
+
+    .about img {
+        max-width: 100%;
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+        padding: 3rem 1.5rem;
+    }
+
+    .feature-card img {
+        height: 180px;
+    }
+
+    .footer {
+        padding: 2.5rem 1.5rem;
+    }
+}
+/* HAMBURGER MENU FOR MOBILE */
+.menu-toggle {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #2d5016;
+    font-weight: bold;
+    margin-left: auto;
+}
+
+
+@media (max-width: 768px) {
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        background: white;
+        margin-top: 1rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .nav-links.active {
+        display: block;
+    }
+
+    .nav-links a,
+    .login-icon {
+        display: block;
+        padding: 0.8rem;
+        text-align: center;
+    }
+    .header {
+    flex-direction: row;
+}
+
+.menu-toggle {
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN GATE START -->
+<!-- pageContent wraps everything except the modal so it can be blurred independently -->
+<div id="pageContent" class="locked">
+<!-- LOGIN GATE END -->
+
+<header class="header">
+    <div class="logo">🌱 Smart Agro</div>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+
+
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="disease.html">Plant Disease Detection</a>
+        <a href="weather.html">Weather Advisory</a>
+        <a href="soil.html">Soil & Moisture</a>
+        <a href="govt-schemes.html">Govt Schemes</a>
+        <a href="contact.html">Contact Us</a>
+        <!-- LOGIN GATE START -->
+        <!-- Show logout button when logged in, login trigger when not -->
+        <span class="login-icon" id="loginToggleBtn" onclick="openModal()">👤 Login</span>
+        <!-- LOGIN GATE END -->
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-left">
+        <h1>Smart Technology for Smart Farming</h1>
+        <p>
+            Smart Agro helps farmers detect plant diseases, plan crops
+            using weather forecasts, monitor soil conditions, and access
+            government schemes.
+        </p>
+        <button onclick="window.location.href='smartagro.html'">Explore Smart Agro</button>
+    </div>
+
+    <div class="hero-right">
+        <img src="https://eu-images.contentstack.com/v3/assets/bltdd43779342bd9107/blt9842f89b3504837c/639b5250730cd846e16344a2/1003F-5608A-1540x800.jpg?auto=webp&quality=80&width=800"
+             alt="Smart Farming Technology">
+    </div>
+</section>
+
+<section class="about">
+    <div class="about-text">
+        <h2>Why Smart Agro?</h2>
+        <p>
+            Smart Agro is designed to support farmers by using modern
+            technology to solve common agricultural challenges.
+        </p>
+        <p>
+            It provides plant disease detection, weather-based crop
+            advisory, soil moisture monitoring, and easy access to
+            government schemes to improve productivity sustainably.
+        </p>
+    </div>
+
+    <img src="https://img.freepik.com/premium-vector/indian-farmer-walking-through-rice-field_1036470-999.jpg"
+         alt="Farmer">
+</section>
+
+<section class="features">
+    <a href="disease.html" class="feature-link">
+        <div class="feature-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiByJdf_QUzqBMlt_ZEwRbVsxayzthhONQCA&s">
+            <h3>Plant Disease Detection</h3>  
+            <p>Identify crop diseases early using image analysis.</p>
+        </div>
+    </a>
+
+    <a href="weather.html" class="feature-link">
+        <div class="feature-card">
+            <img src="https://www.shutterstock.com/image-vector/clear-forecast-display-sun-cloud-600nw-2621195541.jpg">
+            <h3>Weather Advisory</h3>
+            <p>Plan crops based on accurate weather forecasts.</p>
+        </div>
+    </a>
+
+    <a href="soil.html" class="feature-link">
+        <div class="feature-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ4sDQZhQC5PemcfwlPD1X7TC_tWUrRCg--g&s">
+            <h3>Soil & Moisture Monitoring</h3>
+            <p>Monitor soil moisture and humidity efficiently.</p>
+        </div>
+    </a>
+</section>
+
+<footer class="footer">
+    <h3>🌿 Smart Agro</h3>
+    <p>Empowering Farmers Through Technology</p>
+    <span>© 2025 Smart Agro | Academic Project</span>
+</footer>
+
+<!-- LOGIN GATE START -->
+<!-- Closing tag for #pageContent wrapper -->
+</div>
+<!-- LOGIN GATE END -->
+
+<div class="modal-overlay" id="loginModal">
+    <div class="modal-content">
+        <!-- LOGIN GATE START -->
+        <!-- Close button hidden by default; only shown after login (gate mode) -->
+        <button class="close-btn" id="modalCloseBtn" onclick="closeModal()" style="display:none;">×</button>
+        <!-- LOGIN GATE END -->
+        
+        <div class="form-container active" id="loginForm">
+            <h2>Login</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+            <div class="toggle-form">
+                Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a>
+            </div>
+        </div>
+
+        <div class="form-container" id="signupForm">
+            <h2>Create Account</h2>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" required placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" required placeholder="Confirm your password">
+                </div>
+                <button type="submit" class="submit-btn">Sign Up</button>
+            </form>
+            <div class="toggle-form">
+                Already have an account? <a href="#" onclick="showLogin()">Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://localhost:5000";
+
+    /* LOGIN GATE START */
+    /* On page load: if not logged in, open modal and lock page */
+    window.addEventListener('DOMContentLoaded', function () {
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            openModal();
+        } else {
+            unlockPage();
+        }
+    });
+
+    /* Unlocks the blurred page content and updates nav button to show logout */
+    function unlockPage() {
+        document.getElementById('pageContent').classList.remove('locked');
+        document.getElementById('loginToggleBtn').textContent = '👤 Logout';
+        document.getElementById('loginToggleBtn').onclick = handleLogout;
+        document.getElementById('modalCloseBtn').style.display = 'flex';
+    }
+
+    /* Handles logout: clears state, re-locks, re-opens modal */
+    function handleLogout() {
+        localStorage.removeItem('isLoggedIn');
+        document.getElementById('pageContent').classList.add('locked');
+        document.getElementById('loginToggleBtn').textContent = '👤 Login';
+        document.getElementById('loginToggleBtn').onclick = openModal;
+        document.getElementById('modalCloseBtn').style.display = 'none';
+        openModal();
+    }
+    /* LOGIN GATE END */
+
+    function openModal() {
+        document.getElementById('loginModal').classList.add('active');
+    }
+
+    function closeModal() {
+        /* LOGIN GATE START */
+        /* Only allow closing if user is already logged in */
+        if (localStorage.getItem('isLoggedIn') !== 'true') return;
+        /* LOGIN GATE END */
+        document.getElementById('loginModal').classList.remove('active');
+    }
+
+    function showSignup() {
+        document.getElementById('loginForm').classList.remove('active');
+        document.getElementById('signupForm').classList.add('active');
+    }
+
+    function showLogin() {
+        document.getElementById('signupForm').classList.remove('active');
+        document.getElementById('loginForm').classList.add('active');
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        
+        const inputs = e.target.querySelectorAll('input');
+        const email = inputs[0].value;
+        const password = inputs[1].value;
+
+        try {
+            const response = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                /* LOGIN GATE START */
+                localStorage.setItem('isLoggedIn', 'true');
+                unlockPage();
+                /* LOGIN GATE END */
+                alert(`Welcome back, ${data.user}!`);
+                closeModal();
+            } else {
+                alert(data.message);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Failed to connect to the server.");
+        }
+    }
+
+    async function handleSignup(e) {
+        e.preventDefault();
+        
+        const inputs = e.target.querySelectorAll('input');
+        const fullName = inputs[0].value;
+        const email = inputs[1].value;
+        const password = inputs[2].value;
+        const confirmPass = inputs[3].value;
+
+        if (password !== confirmPass) {
+            alert("Passwords do not match!");
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullName, email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                /* LOGIN GATE START */
+                localStorage.setItem('isLoggedIn', 'true');
+                unlockPage();
+                /* LOGIN GATE END */
+                alert("Account created successfully! You are now logged in.");
+                closeModal();
+            } else {
+                alert(data.message);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Failed to connect to the server.");
+        }
+    }
+
+    /* LOGIN GATE START */
+    /* Prevent closing modal by clicking the backdrop when not logged in */
+    document.getElementById('loginModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal(); /* closeModal already checks login state */
+        }
+    });
+    /* LOGIN GATE END */
+
+    /* Merged toggleMenu — single definition, same behavior as original */
+    function toggleMenu() {
+        const nav = document.querySelector('.nav-links');
+        const menu = document.querySelector('.menu-toggle');
+
+        nav.classList.toggle('active');
+
+        if (nav.classList.contains('active')) {
+            menu.style.display = 'none';
+        } else {
+            menu.style.display = 'block';
+        }
+    }
+
+</script>
+
+</body>
+</html>

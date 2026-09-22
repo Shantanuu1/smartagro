@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Services | Smart Agro</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    background:#f5f7fa;
+}
+
+/* HEADER */
+.header{
+    background:#fff;
+    padding:16px 20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.header h2{
+    color:#2d5016;
+}
+
+/* CONTAINER */
+.container{
+    max-width:1200px;
+    margin:40px auto;
+    padding:0 20px;
+}
+
+.title{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.title h1{
+    font-size:36px;
+    color:#2d5016;
+}
+
+.title p{
+    color:#555;
+}
+
+/* GRID */
+.services-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:30px;
+}
+
+/* CARD */
+.service-card{
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.service-card:hover{
+    transform:translateY(-8px);
+}
+
+.service-card h3{
+    color:#2d5016;
+    margin-bottom:15px;
+}
+
+.service-card ul{
+    list-style:none;
+    margin-bottom:20px;
+}
+
+.service-card ul li{
+    margin-bottom:8px;
+    color:#444;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    background:#56ab2f;
+    color:white;
+    border:none;
+    border-radius:30px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#2d5016;
+}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+}
+
+.modal-content{
+    background:white;
+    max-width:500px;
+    width:90%;
+    padding:30px;
+    border-radius:20px;
+    position:relative;
+    animation:pop 0.3s ease;
+}
+
+@keyframes pop{
+    from{transform:scale(0.8); opacity:0;}
+    to{transform:scale(1); opacity:1;}
+}
+
+.close{
+    position:absolute;
+    top:15px;
+    right:15px;
+    font-size:24px;
+    cursor:pointer;
+}
+
+.modal h2{
+    color:#2d5016;
+}
+
+.company{
+    margin-top:10px;
+    font-weight:600;
+}
+
+.contact{
+    margin-top:10px;
+    color:#444;
+}
+
+.modal p{
+    margin-top:15px;
+    line-height:1.7;
+    color:#444;
+}
+
+/* MOBILE */
+@media(max-width:600px){
+    .title h1{
+        font-size:28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>🌱 Smart Agro – Farm Machinery Services</h2>
+</header>
+
+<div class="container">
+
+    <div class="title">
+        <h1>Available Farm Services</h1>
+        <p>Click on View & Book to see service details</p>
+    </div>
+
+    <div class="services-grid">
+
+        <div class="service-card">
+            <h3>🚜 Small Tractors</h3>
+            <ul>
+                <li>Light ploughing</li>
+                <li>Seed sowing</li>
+                <li>Inter-cultivation</li>
+            </ul>
+            <button class="btn" onclick="openModal('tractor')">View & Book</button>
+        </div>
+
+        <div class="service-card">
+            <h3>🚜 Medium Tractors</h3>
+            <ul>
+                <li>Regular ploughing</li>
+                <li>Rotavator</li>
+                <li>Harrowing</li>
+            </ul>
+            <button class="btn" onclick="openModal('tractor')">View & Book</button>
+        </div>
+
+        <div class="service-card">
+            <h3>🚜 Heavy Tractors</h3>
+            <ul>
+                <li>Deep ploughing</li>
+                <li>Large land work</li>
+                <li>Heavy equipment</li>
+            </ul>
+            <button class="btn" onclick="openModal('tractor')">View & Book</button>
+        </div>
+
+        <div class="service-card">
+            <h3>🛠️ Digging & Land Work</h3>
+            <ul>
+                <li>JCB / Trencher</li>
+                <li>Pit digging</li>
+                <li>Land leveling</li>
+            </ul>
+            <button class="btn" onclick="openModal('digging')">View & Book</button>
+        </div>
+
+        <div class="service-card">
+            <h3>💧 Borewell & Water Finding</h3>
+            <ul>
+                <li>Groundwater detection</li>
+                <li>Borewell drilling</li>
+                <li>Borewell cleaning</li>
+            </ul>
+            <button class="btn" onclick="openModal('borewell')">View & Book</button>
+        </div>
+
+        <div class="service-card">
+            <h3>🛒 Cart & Transport</h3>
+            <ul>
+                <li>Crop transport</li>
+                <li>Material shifting</li>
+                <li>Tractor trolley</li>
+            </ul>
+            <button class="btn" onclick="openModal('cart')">View & Book</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">✖</span>
+
+        <h2 id="modalTitle"></h2>
+
+        <div class="company">
+            🏢 Matoshree Transport and Tractor Services
+        </div>
+
+        <div class="contact">
+            📞 Mobile: <b>+91 9322960694</b><br>
+            📧 Email: <b>matoshreeservices@gmail.com</b>
+        </div>
+
+        <p id="modalText"></p>
+    </div>
+</div>
+
+<script>
+function openModal(type){
+    const modal = document.getElementById("modal");
+    const title = document.getElementById("modalTitle");
+    const text = document.getElementById("modalText");
+
+    modal.style.display = "flex";
+
+    if(type === "tractor"){
+        title.innerHTML = "🚜 Tractor Services (All Types)";
+        text.innerHTML =
+        "Matoshree Developers and Tractor Services provides small, medium, and heavy tractor services for agricultural operations. These tractors are suitable for ploughing, sowing, rotavator work, and large land preparation. All equipment is operated by trained professionals ensuring efficiency and safety.";
+    }
+
+    if(type === "digging"){
+        title.innerHTML = "🛠️ Digging & Land Development";
+        text.innerHTML =
+        "Matoshree offers JCB and digging services for pit digging, trench work, and land leveling. These services are useful for plantation, fencing, and land development activities.";
+    }
+
+    if(type === "borewell"){
+        title.innerHTML = "💧 Borewell & Water Finding Services";
+        text.innerHTML =
+        "Matoshree provides borewell drilling and groundwater detection services using modern techniques to ensure reliable irrigation sources for farms.";
+    }
+
+    if(type === "cart"){
+        title.innerHTML = "🛒 Cart & Transport Services";
+        text.innerHTML =
+        "Matoshree offers tractor cart and transport services for agricultural produce, fertilizers, and materials, ensuring safe and timely transportation.";
+    }
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>

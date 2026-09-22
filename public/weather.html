@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather & Crop Advisory - Smart Agro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(15px);
+      padding: 1.2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+      border-bottom: 3px solid #56ab2f;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #2d5016;
+      font-weight: 600;
+      position: relative;
+      transition: all 0.3s;
+      padding: 0.5rem 0;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #56ab2f, #a8e063);
+      transition: width 0.3s;
+      border-radius: 2px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #56ab2f;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #2d5016;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: white;
+        flex-direction: column;
+        padding: 1rem 0;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-radius: 0 0 15px 15px;
+      }
+
+      .nav-links a {
+        padding: 0.8rem 5%;
+        width: 100%;
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+
+      .header {
+        position: relative;
+        flex-wrap: wrap;
+      }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 5% 2.5rem;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 0.8rem;
+      text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50px;
+      padding: 8px 8px 8px 24px;
+      backdrop-filter: blur(10px);
+      transition: border 0.3s, background 0.3s;
+    }
+
+    .search-box:focus-within {
+      border-color: white;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    #locationInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 1rem;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-weight: 500;
+    }
+
+    #locationInput::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .search-box button {
+      padding: 0.8rem 1.8rem;
+      background: linear-gradient(135deg, #2d5016, #56ab2f);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 20px rgba(45, 80, 22, 0.4);
+      white-space: nowrap;
+    }
+
+    .search-box button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(45, 80, 22, 0.5);
+    }
+
+    #status {
+      text-align: center;
+      padding: 12px 22px;
+      border-radius: 15px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    #summary {
+      display: none;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      padding: 14px 24px;
+      border-radius: 15px;
+      margin-bottom: 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .main-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 5% 5rem;
+    }
+
+    .section-label {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    #output {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 25px;
+      padding: 22px 16px 18px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid transparent;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #56ab2f, #a8e063);
+      border-radius: 25px 25px 0 0;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 25px 60px rgba(86, 171, 47, 0.25);
+      border-color: #56ab2f;
+    }
+
+    .card-date {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #2d5016;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    .card-temp-max {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #c0392b;
+    }
+
+    .card-temp-min {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2471a3;
+      margin-bottom: 8px;
+    }
+
+    .card-rain {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #2d5016;
+      background: linear-gradient(135deg, #e8f5e9, #f8fff9);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(86, 171, 47, 0.3);
+    }
+
+    .crop-section {
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .crop-header {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 26px 32px 20px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .crop-header h3 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .crop-header p {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.95rem;
+    }
+
+    .crop-body {
+      background: white;
+      padding: 28px 32px;
+    }
+
+    #cropSuggestion {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    #cropSuggestion li {
+      background: linear-gradient(135deg, #f8fff9, #e8f5e9);
+      border: 2px solid rgba(86, 171, 47, 0.25);
+      padding: 16px 20px;
+      border-radius: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2d5016;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s;
+      cursor: default;
+      box-shadow: 0 4px 12px rgba(86, 171, 47, 0.1);
+    }
+
+    #cropSuggestion li::before {
+      content: '🌾';
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    #cropSuggestion li:hover {
+      transform: translateX(6px);
+      background: linear-gradient(135deg, #e8f5e9, #f8fff9);
+      border-color: #56ab2f;
+      box-shadow: 0 6px 20px rgba(86, 171, 47, 0.2);
+    }
+
+    .footer {
+      background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%);
+      color: white;
+      text-align: center;
+      padding: 3.5rem 5%;
+      box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .footer h3 {
+      font-size: 2.2rem;
+      margin-bottom: 0.8rem;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .footer p {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      opacity: 0.95;
+    }
+
+    .footer span {
+      font-size: 1rem;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 1000px) {
+      #output {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 700px) {
+      #output {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      #output {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .crop-body,
+      .crop-header {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="logo">🌱 Smart Agro</div>
+    <div class="menu-toggle" onclick="openMenu()">☰</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="disease.html">Plant Disease Detection</a>
+      <a href="weather.html" class="active">Weather Advisory</a>
+      <a href="soil.html">Soil & Moisture</a>
+      <a href="govt-schemes.html">Govt Schemes</a>
+      <a href="contact.html">Contact Us</a>
+    </nav>
+  </header>
+  <div class="hero">
+    <h1>🌦️ Weather & Crop Advisory</h1>
+    <p>16-day forecast with intelligent crop recommendations for farmers</p>
+    <div class="search-box">
+      <input type="text" id="locationInput" placeholder="Enter your location (e.g., Manchar, Pune)">
+      <button onclick="getWeather()">Get Forecast</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <p id="status"></p>
+    <div id="summary"></div>
+    <div id="outputWrap" style="display:none;">
+      <p class="section-label">📅 16-Day Forecast</p>
+    </div>
+    <div id="output"></div>
+    <div class="crop-section">
+      <div class="crop-header">
+        <h3>🌱 Recommended Crops</h3>
+        <p>Based on your location's weather forecast and regional crop profile</p>
+      </div>
+      <div class="crop-body">
+        <ul id="cropSuggestion">
+          <li>Enter a location above to see crop recommendations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="footer">
+    <h3>🌿 Smart Agro</h3>
+    <p>Empowering Farmers Through Technology</p>
+    <span>© 2025 Smart Agro | Academic Project</span>
+  </footer>
+  <script>
+    function openMenu() {
+      const nav = document.querySelector('.nav-links');
+      const toggle = document.querySelector('.menu-toggle');
+      nav.classList.toggle('active');
+      toggle.textContent = nav.classList.contains('active') ? '✕' : '☰';
+    }
+    const regionProfile = {
+      "pune": { crops: ["Wheat", "Maize", "Soybean", "Onion", "Jowar"] }, "manchar": { crops: ["Jowar", "Bajra", "Onion", "Maize"] }, "nashik": { crops: ["Grapes", "Onion", "Tomato", "Wheat", "Maize"] }, "nagpur": { crops: ["Orange", "Cotton", "Soybean", "Tur", "Wheat"] }, "kolhapur": { crops: ["Sugarcane", "Rice", "Groundnut", "Soybean"] }, "solapur": { crops: ["Jowar", "Bajra", "Sunflower", "Onion", "Cotton"] }, "mumbai": { crops: ["Rice", "Coconut", "Vegetables", "Fisheries"] }, "thane": { crops: ["Rice", "Vegetables", "Coconut", "Paddy"] }, "aurangabad": { crops: ["Jowar", "Cotton", "Soybean", "Maize", "Tur"] }, "amravati": { crops: ["Cotton", "Soybean", "Tur", "Jowar", "Orange"] }, "latur": { crops: ["Jowar", "Tur", "Soybean", "Sunflower", "Moong"] }, "satara": { crops: ["Sugarcane", "Jowar", "Soybean", "Vegetables"] }, "sangli": { crops: ["Sugarcane", "Grapes", "Turmeric", "Groundnut"] }, "ahmednagar": { crops: ["Sugarcane", "Onion", "Maize", "Wheat", "Jowar"] }, "nanded": { crops: ["Jowar", "Cotton", "Tur", "Soybean", "Sugarcane"] }, "jalgaon": { crops: ["Banana", "Cotton", "Wheat", "Maize", "Jowar"] }, "dhule": { crops: ["Cotton", "Jowar", "Maize", "Wheat", "Bajra"] }, "akola": { crops: ["Cotton", "Soybean", "Tur", "Jowar", "Wheat"] }, "beed": { crops: ["Jowar", "Cotton", "Soybean", "Tur", "Maize"] }, "ratnagiri": { crops: ["Alphonso Mango", "Cashew", "Rice", "Coconut"] }, "sindhudurg": { crops: ["Kokum", "Cashew", "Rice", "Coconut", "Mango"] }, "marathwada": { crops: ["Jowar", "Bajra", "Tur", "Moong", "Cotton"] }, "vidarbha": { crops: ["Cotton", "Soybean", "Orange", "Tur", "Wheat"] }, "wardha": { crops: ["Cotton", "Soybean", "Jowar", "Wheat", "Orange"] }, "yavatmal": { crops: ["Cotton", "Soybean", "Tur", "Jowar", "Wheat"] }, "gondia": { crops: ["Rice", "Wheat", "Soybean", "Vegetables", "Pulses"] }, "chandrapur": { crops: ["Rice", "Cotton", "Soybean", "Maize", "Wheat"] }, "ludhiana": { crops: ["Wheat", "Rice", "Sugarcane", "Maize", "Cotton"] }, "amritsar": { crops: ["Wheat", "Rice", "Potato", "Sugarcane", "Maize"] }, "jalandhar": { crops: ["Wheat", "Rice", "Sugarcane", "Vegetables"] }, "patiala": { crops: ["Wheat", "Rice", "Sugarcane", "Maize"] }, "bathinda": { crops: ["Wheat", "Cotton", "Sunflower", "Rice", "Mustard"] }, "mohali": { crops: ["Wheat", "Rice", "Vegetables", "Maize"] }, "pathankot": { crops: ["Wheat", "Rice", "Maize", "Sugarcane"] }, "gurdaspur": { crops: ["Wheat", "Rice", "Sugarcane", "Potato"] }, "hoshiarpur": { crops: ["Wheat", "Rice", "Maize", "Ginger", "Turmeric"] }, "firozpur": { crops: ["Wheat", "Rice", "Cotton", "Sugarcane"] }, "sangrur": { crops: ["Wheat", "Rice", "Cotton", "Sunflower"] }, "punjab": { crops: ["Wheat", "Rice", "Sugarcane", "Cotton", "Maize"] }, "jaipur": { crops: ["Bajra", "Mustard", "Jowar", "Wheat", "Groundnut"] }, "jodhpur": { crops: ["Bajra", "Jowar", "Moth Bean", "Guar", "Mustard"] }, "udaipur": { crops: ["Maize", "Wheat", "Soybean", "Groundnut", "Bajra"] }, "kota": { crops: ["Coriander", "Wheat", "Mustard", "Soybean", "Sesame"] }, "ajmer": { crops: ["Bajra", "Wheat", "Mustard", "Jowar", "Maize"] }, "bikaner": { crops: ["Bajra", "Moth Bean", "Guar", "Mustard", "Cumin"] }, "alwar": { crops: ["Wheat", "Mustard", "Bajra", "Jowar", "Vegetables"] }, "sikar": { crops: ["Wheat", "Mustard", "Bajra", "Cumin", "Groundnut"] }, "bharatpur": { crops: ["Wheat", "Mustard", "Jowar", "Rice", "Vegetables"] }, "barmer": { crops: ["Bajra", "Guar", "Moth Bean", "Cumin", "Mustard"] }, "nagaur": { crops: ["Bajra", "Cumin", "Mustard", "Guar", "Wheat"] }, "chittorgarh": { crops: ["Maize", "Wheat", "Soybean", "Groundnut", "Bajra"] }, "rajasthan": { crops: ["Bajra", "Wheat", "Mustard", "Guar", "Cumin"] }, "lucknow": { crops: ["Wheat", "Rice", "Sugarcane", "Potato", "Maize"] }, "agra": { crops: ["Wheat", "Mustard", "Jowar", "Potato", "Vegetables"] }, "varanasi": { crops: ["Wheat", "Rice", "Vegetables", "Sugarcane"] }, "kanpur": { crops: ["Wheat", "Sugarcane", "Rice", "Potato", "Cotton"] }, "prayagraj": { crops: ["Wheat", "Rice", "Potato", "Sugarcane", "Vegetables"] }, "allahabad": { crops: ["Wheat", "Rice", "Potato", "Sugarcane", "Vegetables"] }, "meerut": { crops: ["Wheat", "Sugarcane", "Maize", "Rice", "Vegetables"] }, "bareilly": { crops: ["Wheat", "Sugarcane", "Rice", "Maize", "Mentha"] }, "moradabad": { crops: ["Wheat", "Sugarcane", "Rice", "Potato", "Mentha"] }, "mathura": { crops: ["Wheat", "Mustard", "Potato", "Vegetables", "Maize"] }, "gorakhpur": { crops: ["Wheat", "Rice", "Sugarcane", "Maize", "Vegetables"] }, "aligarh": { crops: ["Wheat", "Potato", "Sugarcane", "Mustard"] }, "ghaziabad": { crops: ["Wheat", "Sugarcane", "Vegetables", "Maize"] }, "noida": { crops: ["Wheat", "Vegetables", "Sugarcane", "Maize"] }, "saharanpur": { crops: ["Wheat", "Sugarcane", "Maize", "Rice", "Vegetables"] }, "muzaffarnagar": { crops: ["Wheat", "Sugarcane", "Rice", "Maize"] }, "ayodhya": { crops: ["Wheat", "Rice", "Sugarcane", "Vegetables", "Maize"] }, "jhansi": { crops: ["Wheat", "Jowar", "Mustard", "Sesame", "Groundnut"] }, "uttar pradesh": { crops: ["Wheat", "Rice", "Sugarcane", "Potato", "Mustard"] }, "bhopal": { crops: ["Wheat", "Soybean", "Maize", "Rice", "Chickpea"] }, "indore": { crops: ["Soybean", "Wheat", "Maize", "Cotton", "Chickpea"] }, "gwalior": { crops: ["Wheat", "Mustard", "Soybean", "Jowar", "Gram"] }, "jabalpur": { crops: ["Wheat", "Rice", "Soybean", "Maize", "Pulses"] }, "ujjain": { crops: ["Wheat", "Soybean", "Maize", "Chickpea", "Oilseeds"] }, "rewa": { crops: ["Wheat", "Rice", "Soybean", "Maize", "Vegetables"] }, "sagar": { crops: ["Wheat", "Soybean", "Gram", "Jowar", "Maize"] }, "dewas": { crops: ["Soybean", "Wheat", "Cotton", "Maize", "Chickpea"] }, "ratlam": { crops: ["Soybean", "Wheat", "Maize", "Chickpea", "Cotton"] }, "madhya pradesh": { crops: ["Soybean", "Wheat", "Maize", "Chickpea", "Cotton"] }, "ahmedabad": { crops: ["Cotton", "Groundnut", "Wheat", "Castor", "Bajra"] }, "surat": { crops: ["Sugarcane", "Rice", "Cotton", "Vegetables", "Groundnut"] }, "vadodara": { crops: ["Cotton", "Tobacco", "Rice", "Wheat", "Groundnut"] }, "rajkot": { crops: ["Groundnut", "Cotton", "Bajra", "Sesame", "Castor"] }, "bhavnagar": { crops: ["Groundnut", "Cotton", "Wheat", "Castor", "Bajra"] }, "jamnagar": { crops: ["Groundnut", "Cotton", "Bajra", "Castor", "Wheat"] }, "junagadh": { crops: ["Groundnut", "Mango", "Banana", "Cotton", "Bajra"] }, "gandhinagar": { crops: ["Cotton", "Wheat", "Vegetables", "Groundnut", "Bajra"] }, "anand": { crops: ["Tobacco", "Cotton", "Rice", "Wheat", "Vegetables"] }, "navsari": { crops: ["Sugarcane", "Rice", "Mango", "Chickoo", "Banana"] }, "bharuch": { crops: ["Cotton", "Sugarcane", "Rice", "Banana", "Groundnut"] }, "mehsana": { crops: ["Cotton", "Wheat", "Cumin", "Fennel", "Groundnut"] }, "kutch": { crops: ["Cotton", "Groundnut", "Dates", "Bajra", "Cumin"] }, "saurashtra": { crops: ["Groundnut", "Cotton", "Sesame", "Bajra", "Castor"] }, "gujarat": { crops: ["Cotton", "Groundnut", "Wheat", "Castor", "Bajra"] }, "gurugram": { crops: ["Wheat", "Rice", "Mustard", "Vegetables", "Sugarcane"] }, "gurgaon": { crops: ["Wheat", "Rice", "Mustard", "Vegetables", "Sugarcane"] }, "faridabad": { crops: ["Wheat", "Rice", "Mustard", "Sugarcane", "Vegetables"] }, "ambala": { crops: ["Wheat", "Rice", "Sugarcane", "Maize", "Potato"] }, "hisar": { crops: ["Wheat", "Cotton", "Mustard", "Bajra", "Jowar"] }, "rohtak": { crops: ["Wheat", "Rice", "Sugarcane", "Mustard", "Cotton"] }, "karnal": { crops: ["Wheat", "Rice", "Sugarcane", "Basmati", "Mustard"] }, "sonipat": { crops: ["Wheat", "Rice", "Sugarcane", "Vegetables", "Mustard"] }, "panipat": { crops: ["Wheat", "Rice", "Sugarcane", "Mustard", "Cotton"] }, "yamunanagar": { crops: ["Wheat", "Sugarcane", "Rice", "Maize", "Potato"] }, "haryana": { crops: ["Wheat", "Rice", "Sugarcane", "Mustard", "Cotton"] }, "bangalore": { crops: ["Ragi", "Maize", "Tomato", "Beans", "Flowers"] }, "bengaluru": { crops: ["Ragi", "Maize", "Tomato", "Beans", "Flowers"] }, "mysore": { crops: ["Sugarcane", "Ragi", "Sandalwood", "Vegetables", "Flowers"] }, "mysuru": { crops: ["Sugarcane", "Ragi", "Sandalwood", "Vegetables", "Flowers"] }, "hubli": { crops: ["Cotton", "Sunflower", "Jowar", "Groundnut", "Wheat"] }, "mangalore": { crops: ["Coconut", "Areca Nut", "Rice", "Cashew", "Pepper"] }, "mangaluru": { crops: ["Coconut", "Areca Nut", "Rice", "Cashew", "Pepper"] }, "belgaum": { crops: ["Sugarcane", "Cotton", "Soybean", "Jowar", "Wheat"] }, "belagavi": { crops: ["Sugarcane", "Cotton", "Soybean", "Jowar", "Wheat"] }, "gulbarga": { crops: ["Jowar", "Tur", "Cotton", "Sunflower", "Chickpea"] }, "kalaburagi": { crops: ["Jowar", "Tur", "Cotton", "Sunflower", "Chickpea"] }, "bellary": { crops: ["Cotton", "Jowar", "Sunflower", "Groundnut", "Onion"] }, "ballari": { crops: ["Cotton", "Jowar", "Sunflower", "Groundnut", "Onion"] }, "tumkur": { crops: ["Coconut", "Groundnut", "Ragi", "Mulberry", "Sunflower"] }, "tumakuru": { crops: ["Coconut", "Groundnut", "Ragi", "Mulberry", "Sunflower"] }, "shimoga": { crops: ["Paddy", "Maize", "Areca Nut", "Pepper", "Sugarcane"] }, "shivamogga": { crops: ["Paddy", "Maize", "Areca Nut", "Pepper", "Sugarcane"] }, "hassan": { crops: ["Coffee", "Rice", "Maize", "Arecanut", "Vegetables"] }, "kodagu": { crops: ["Coffee", "Pepper", "Cardamom", "Rice", "Orange"] }, "coorg": { crops: ["Coffee", "Pepper", "Cardamom", "Rice", "Orange"] }, "karnataka": { crops: ["Ragi", "Jowar", "Cotton", "Sugarcane", "Groundnut"] }, "hyderabad": { crops: ["Rice", "Maize", "Cotton", "Jowar", "Groundnut"] }, "visakhapatnam": { crops: ["Rice", "Sugarcane", "Cashew", "Coconut", "Maize"] }, "vizag": { crops: ["Rice", "Sugarcane", "Cashew", "Coconut", "Maize"] }, "vijayawada": { crops: ["Rice", "Sugarcane", "Cotton", "Maize", "Tobacco"] }, "guntur": { crops: ["Cotton", "Chilli", "Tobacco", "Rice", "Groundnut"] }, "tirupati": { crops: ["Groundnut", "Sugarcane", "Rice", "Banana", "Vegetables"] }, "kurnool": { crops: ["Groundnut", "Cotton", "Jowar", "Sunflower", "Onion"] }, "nellore": { crops: ["Rice", "Aquaculture", "Sugarcane", "Groundnut", "Chilli"] }, "kakinada": { crops: ["Rice", "Sugarcane", "Coconut", "Banana", "Aquaculture"] }, "rajahmundry": { crops: ["Rice", "Sugarcane", "Tobacco", "Coconut", "Banana"] }, "kadapa": { crops: ["Groundnut", "Cotton", "Tomato", "Rice", "Banana"] }, "anantapur": { crops: ["Groundnut", "Cotton", "Jowar", "Sunflower", "Tomato"] }, "andhra pradesh": { crops: ["Rice", "Cotton", "Groundnut", "Chilli", "Tobacco"] }, "warangal": { crops: ["Rice", "Cotton", "Maize", "Jowar", "Turmeric"] }, "nizamabad": { crops: ["Rice", "Turmeric", "Sugarcane", "Maize", "Cotton"] }, "karimnagar": { crops: ["Rice", "Cotton", "Maize", "Jowar", "Chilli"] }, "khammam": { crops: ["Rice", "Cotton", "Maize", "Tobacco", "Sugarcane"] }, "nalgonda": { crops: ["Rice", "Cotton", "Jowar", "Maize", "Vegetables"] }, "adilabad": { crops: ["Cotton", "Soybean", "Jowar", "Rice", "Maize"] }, "telangana": { crops: ["Rice", "Cotton", "Maize", "Jowar", "Turmeric"] }, "secunderabad": { crops: ["Rice", "Vegetables", "Maize", "Cotton", "Jowar"] }, "chennai": { crops: ["Rice", "Groundnut", "Sugarcane", "Coconut", "Vegetables"] }, "coimbatore": { crops: ["Cotton", "Sugarcane", "Maize", "Turmeric", "Vegetables"] }, "madurai": { crops: ["Rice", "Banana", "Flowers", "Cotton", "Groundnut"] }, "salem": { crops: ["Tapioca", "Maize", "Turmeric", "Sugarcane", "Mango"] }, "tirupur": { crops: ["Cotton", "Maize", "Vegetables", "Flowers", "Sugarcane"] }, "tiruchirappalli": { crops: ["Rice", "Banana", "Sugarcane", "Pulses", "Groundnut"] }, "trichy": { crops: ["Rice", "Banana", "Sugarcane", "Groundnut", "Pulses"] }, "erode": { crops: ["Turmeric", "Coconut", "Sugarcane", "Maize", "Cotton"] }, "vellore": { crops: ["Rice", "Groundnut", "Sugarcane", "Mango", "Vegetables"] }, "thanjavur": { crops: ["Rice", "Banana", "Sugarcane", "Groundnut", "Pulses"] }, "tirunelveli": { crops: ["Banana", "Rice", "Coconut", "Sugarcane", "Groundnut"] }, "kancheepuram": { crops: ["Rice", "Vegetables", "Sugarcane", "Flowers", "Groundnut"] }, "dindigul": { crops: ["Banana", "Coconut", "Rice", "Maize", "Vegetables"] }, "ooty": { crops: ["Tea", "Potato", "Carrot", "Cabbage", "Apple"] }, "udhagamandalam": { crops: ["Tea", "Potato", "Carrot", "Cabbage", "Vegetables"] }, "tamil nadu": { crops: ["Rice", "Sugarcane", "Banana", "Groundnut", "Cotton"] }, "kochi": { crops: ["Coconut", "Rubber", "Rice", "Banana", "Pepper"] }, "cochin": { crops: ["Coconut", "Rubber", "Rice", "Banana", "Pepper"] }, "thiruvananthapuram": { crops: ["Coconut", "Tapioca", "Rice", "Banana", "Rubber"] }, "trivandrum": { crops: ["Coconut", "Tapioca", "Rice", "Banana", "Pepper"] }, "kozhikode": { crops: ["Coconut", "Rice", "Banana", "Pepper", "Ginger"] }, "calicut": { crops: ["Coconut", "Rice", "Banana", "Pepper", "Ginger"] }, "thrissur": { crops: ["Coconut", "Rice", "Banana", "Rubber", "Arecanut"] }, "malappuram": { crops: ["Coconut", "Rice", "Banana", "Rubber", "Pepper"] }, "palakkad": { crops: ["Rice", "Coconut", "Sugarcane", "Banana", "Groundnut"] }, "kollam": { crops: ["Coconut", "Cashew", "Rice", "Rubber", "Tapioca"] }, "kannur": { crops: ["Coconut", "Rice", "Arecanut", "Pepper", "Banana"] }, "alappuzha": { crops: ["Rice", "Coconut", "Coir", "Banana", "Vegetables"] }, "munnar": { crops: ["Tea", "Cardamom", "Rubber", "Coffee", "Vegetables"] }, "wayanad": { crops: ["Coffee", "Tea", "Pepper", "Cardamom", "Rice"] }, "kerala": { crops: ["Coconut", "Rubber", "Rice", "Banana", "Pepper"] }, "kolkata": { crops: ["Rice", "Jute", "Potato", "Vegetables", "Tea"] }, "howrah": { crops: ["Rice", "Jute", "Vegetables", "Flowers", "Potato"] }, "darjeeling": { crops: ["Tea", "Cardamom", "Ginger", "Potato", "Orange"] }, "siliguri": { crops: ["Tea", "Rice", "Jute", "Maize", "Vegetables"] }, "asansol": { crops: ["Rice", "Potato", "Vegetables", "Jute", "Wheat"] }, "durgapur": { crops: ["Rice", "Wheat", "Potato", "Vegetables", "Jute"] }, "bardhaman": { crops: ["Rice", "Jute", "Wheat", "Potato", "Vegetables"] }, "murshidabad": { crops: ["Rice", "Jute", "Mulberry", "Vegetables", "Wheat"] }, "malda": { crops: ["Mango", "Rice", "Jute", "Maize", "Vegetables"] }, "west bengal": { crops: ["Rice", "Jute", "Tea", "Potato", "Vegetables"] }, "patna": { crops: ["Wheat", "Rice", "Maize", "Potato", "Vegetables"] }, "gaya": { crops: ["Wheat", "Rice", "Maize", "Potato", "Lentils"] }, "muzaffarpur": { crops: ["Litchi", "Wheat", "Rice", "Banana", "Vegetables"] }, "bhagalpur": { crops: ["Rice", "Wheat", "Maize", "Jute", "Vegetables"] }, "darbhanga": { crops: ["Rice", "Wheat", "Maize", "Sugarcane", "Vegetables"] }, "bihar": { crops: ["Wheat", "Rice", "Maize", "Sugarcane", "Lentils"] }, "bhubaneswar": { crops: ["Rice", "Pulses", "Oilseeds", "Vegetables", "Coconut"] }, "cuttack": { crops: ["Rice", "Jute", "Sugarcane", "Vegetables", "Turmeric"] }, "puri": { crops: ["Rice", "Coconut", "Vegetables", "Sugarcane", "Pulses"] }, "rourkela": { crops: ["Rice", "Maize", "Vegetables", "Pulses", "Oilseeds"] }, "sambalpur": { crops: ["Rice", "Maize", "Cotton", "Pulses", "Oilseeds"] }, "berhampur": { crops: ["Rice", "Groundnut", "Turmeric", "Vegetables", "Oilseeds"] }, "odisha": { crops: ["Rice", "Pulses", "Oilseeds", "Jute", "Sugarcane"] }, "guwahati": { crops: ["Tea", "Rice", "Jute", "Mustard", "Vegetables"] }, "dibrugarh": { crops: ["Tea", "Rice", "Jute", "Maize", "Ginger"] }, "jorhat": { crops: ["Tea", "Rice", "Mustard", "Pulses", "Vegetables"] }, "silchar": { crops: ["Rice", "Tea", "Jute", "Vegetables", "Banana"] }, "tezpur": { crops: ["Tea", "Rice", "Ginger", "Turmeric", "Vegetables"] }, "assam": { crops: ["Tea", "Rice", "Jute", "Mustard", "Sugarcane"] }, "shimla": { crops: ["Apple", "Potato", "Wheat", "Maize", "Vegetables"] }, "manali": { crops: ["Apple", "Peas", "Potato", "Wheat", "Vegetables"] }, "dharamsala": { crops: ["Tea", "Rice", "Maize", "Ginger", "Vegetables"] }, "solan": { crops: ["Apple", "Mushrooms", "Tomato", "Potato", "Wheat"] }, "mandi": { crops: ["Wheat", "Maize", "Rice", "Potato", "Apple"] }, "kullu": { crops: ["Apple", "Peas", "Potato", "Maize", "Vegetables"] }, "himachal pradesh": { crops: ["Apple", "Potato", "Wheat", "Maize", "Ginger"] }, "dehradun": { crops: ["Wheat", "Rice", "Lychee", "Sugarcane", "Vegetables"] }, "haridwar": { crops: ["Wheat", "Sugarcane", "Rice", "Vegetables", "Lentils"] }, "rishikesh": { crops: ["Wheat", "Rice", "Sugarcane", "Vegetables", "Herbs"] }, "nainital": { crops: ["Apple", "Plum", "Peach", "Potato", "Wheat"] }, "mussoorie": { crops: ["Apple", "Potato", "Wheat", "Vegetables", "Herbs"] }, "roorkee": { crops: ["Wheat", "Sugarcane", "Rice", "Maize", "Vegetables"] }, "uttarakhand": { crops: ["Wheat", "Rice", "Potato", "Apple", "Lychee"] }, "ranchi": { crops: ["Rice", "Maize", "Vegetables", "Oilseeds", "Pulses"] }, "jamshedpur": { crops: ["Rice", "Vegetables", "Maize", "Pulses", "Oilseeds"] }, "dhanbad": { crops: ["Rice", "Maize", "Vegetables", "Wheat", "Pulses"] }, "jharkhand": { crops: ["Rice", "Maize", "Pulses", "Oilseeds", "Vegetables"] }, "raipur": { crops: ["Rice", "Maize", "Wheat", "Soybean", "Vegetables"] }, "bilaspur": { crops: ["Rice", "Wheat", "Maize", "Soybean", "Pulses"] }, "chhattisgarh": { crops: ["Rice", "Maize", "Wheat", "Soybean", "Pulses"] }, "srinagar": { crops: ["Apple", "Saffron", "Walnut", "Cherry", "Pear"] }, "jammu": { crops: ["Wheat", "Rice", "Maize", "Sugarcane", "Vegetables"] }, "kashmir": { crops: ["Apple", "Saffron", "Walnut", "Cherry", "Pear"] }, "leh": { crops: ["Barley", "Wheat", "Peas", "Apple", "Apricot"] }, "ladakh": { crops: ["Barley", "Wheat", "Peas", "Apricot", "Buckwheat"] }, "imphal": { crops: ["Rice", "Mustard", "Vegetables", "Maize", "Ginger"] }, "manipur": { crops: ["Rice", "Maize", "Vegetables", "Mustard", "Ginger"] }, "shillong": { crops: ["Potato", "Ginger", "Turmeric", "Rice", "Maize"] }, "meghalaya": { crops: ["Potato", "Ginger", "Rice", "Maize", "Vegetables"] }, "aizawl": { crops: ["Ginger", "Turmeric", "Rice", "Maize", "Vegetables"] }, "mizoram": { crops: ["Rice", "Ginger", "Maize", "Pulses", "Vegetables"] }, "kohima": { crops: ["Rice", "Maize", "Soybean", "Ginger", "Vegetables"] }, "nagaland": { crops: ["Rice", "Maize", "Millet", "Soybean", "Ginger"] }, "itanagar": { crops: ["Rice", "Maize", "Millet", "Ginger", "Vegetables"] }, "arunachal pradesh": { crops: ["Rice", "Maize", "Millet", "Ginger", "Cardamom"] }, "agartala": { crops: ["Rice", "Jute", "Tea", "Rubber", "Vegetables"] }, "tripura": { crops: ["Rice", "Jute", "Tea", "Rubber", "Vegetables"] }, "gangtok": { crops: ["Cardamom", "Ginger", "Tea", "Rice", "Maize"] }, "sikkim": { crops: ["Cardamom", "Ginger", "Tea", "Maize", "Apple"] }, "panaji": { crops: ["Coconut", "Cashew", "Rice", "Mango", "Spices"] }, "goa": { crops: ["Coconut", "Cashew", "Rice", "Mango", "Spices"] }, "mapusa": { crops: ["Coconut", "Cashew", "Rice", "Vegetables", "Mango"] }, "margao": { crops: ["Coconut", "Cashew", "Rice", "Vegetables", "Spices"] }, "vasco": { crops: ["Coconut", "Cashew", "Rice", "Vegetables", "Mango"] }, "delhi": { crops: ["Wheat", "Mustard", "Vegetables", "Maize", "Rice"] }, "new delhi": { crops: ["Wheat", "Mustard", "Vegetables", "Maize", "Rice"] }, "chandigarh": { crops: ["Wheat", "Rice", "Vegetables", "Maize", "Mustard"] }, "puducherry": { crops: ["Rice", "Sugarcane", "Groundnut", "Vegetables", "Coconut"] }, "pondicherry": { crops: ["Rice", "Sugarcane", "Groundnut", "Coconut", "Vegetables"] }, "port blair": { crops: ["Coconut", "Rice", "Vegetables", "Areca Nut", "Spices"] }, "andaman": { crops: ["Coconut", "Rice", "Spices", "Areca Nut", "Vegetables"] }, "default": { crops: ["Seasonal Vegetables", "Fodder Crops", "Cereals"] }
+    };
+    function getRegionData(location) {
+      const loc = location.toLowerCase();
+      for (let key in regionProfile) { if (loc.includes(key)) return regionProfile[key]; }
+      return regionProfile.default;
+    }
+    function getCropSuggestions(avgTemp, totalRain, regionData) {
+      let result = [];
+      const rainType = totalRain < 20 ? "low" : totalRain <= 60 ? "medium" : "high";
+      const tempType = avgTemp < 15 ? "cold" : avgTemp <= 25 ? "moderate" : avgTemp <= 32 ? "hot" : "very_hot";
+      regionData.crops.forEach(crop => {
+        if (tempType === "cold" || tempType === "moderate") result.push(crop);
+        if (tempType === "hot" && rainType !== "low") result.push(crop);
+        if (tempType === "very_hot" && rainType === "low" && ["Bajra", "Jowar", "Tur", "Moong"].includes(crop)) result.push(crop);
+      });
+      if (result.length === 0) result = regionData.crops;
+      return [...new Set(result)].slice(0, 5);
+    }
+    function getWeatherIcon(rain, maxTemp) {
+      if (rain > 10) return "🌧️"; if (rain > 2) return "🌦️";
+      if (maxTemp > 35) return "☀️"; if (maxTemp > 28) return "⛅"; return "🌤️";
+    }
+    function formatDate(dateStr) { return new Date(dateStr).toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' }); }
+    function setStatus(msg, color, bg) { const s = document.getElementById("status"); s.textContent = msg; s.style.color = color; s.style.background = bg; s.style.display = "block"; }
+    function getWeather() {
+      const location = document.getElementById("locationInput").value.trim();
+      const output = document.getElementById("output");
+      const cropList = document.getElementById("cropSuggestion");
+      const summary = document.getElementById("summary");
+      if (!location) { setStatus("⚠️ Please enter a location", "#e53e3e", "rgba(255,245,245,0.9)"); return; }
+      setStatus("🔍 Finding location...", "#1a4a8a", "rgba(235,248,255,0.9)");
+      output.innerHTML = ""; cropList.innerHTML = ""; summary.style.display = "none";
+      fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(location) + "&count=1")
+        .then(r => r.json())
+        .then(geoData => {
+          if (!geoData.results?.length) { setStatus("❌ Location not found. Try a different name.", "#e53e3e", "rgba(255,245,245,0.9)"); throw new Error("bad location"); }
+          const { latitude: lat, longitude: lon, name, country } = geoData.results[0];
+          setStatus("📍 Showing forecast for: " + name + ", " + country, "#2d5016", "rgba(255,255,255,0.9)");
+          return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=16&timezone=Asia/Kolkata");
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (!data.daily) { setStatus("❌ Weather data unavailable.", "#e53e3e", "rgba(255,245,245,0.9)"); return; }
+          const d = data.daily; let totalTemp = 0, totalRain = 0;
+          document.getElementById("outputWrap").style.display = "block";
+          for (let i = 0; i < d.time.length; i++) {
+            const maxT = d.temperature_2m_max[i], minT = d.temperature_2m_min[i], rain = d.precipitation_sum[i];
+            totalTemp += maxT; totalRain += rain;
+            output.innerHTML += `<div class="card"><div class="card-date">${formatDate(d.time[i])}</div><div class="card-icon">${getWeatherIcon(rain, maxT)}</div><div class="card-temp-max">↑ ${maxT}°C</div><div class="card-temp-min">↓ ${minT}°C</div><div class="card-rain">🌧 ${rain} mm</div></div>`;
+          }
+          const avgTemp = totalTemp / d.time.length;
+          const crops = getCropSuggestions(avgTemp, totalRain, getRegionData(location));
+          cropList.innerHTML = crops.map(c => `<li>${c}</li>`).join("");
+          summary.innerHTML = `<strong>16-Day Summary:</strong> Avg Max Temp: ${avgTemp.toFixed(1)}°C &nbsp;|&nbsp; Total Expected Rain: ${totalRain.toFixed(1)} mm`;
+          summary.style.display = "block";
+        })
+        .catch(err => {
+          console.error(err);
+          if (!document.getElementById("status").textContent.includes("not found")) {
+            setStatus("❌ Error loading data. Check your internet connection.", "#e53e3e", "rgba(255,245,245,0.9)");
+          }
+        });
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("locationInput").addEventListener("keydown", e => { if (e.key === "Enter") getWeather(); });
+    });
+  </script>
+</body>
+
+</html>

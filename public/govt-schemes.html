@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Government Schemes | Smart Agro</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(15px);
+    padding: 1.2rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+    border-bottom: 3px solid #56ab2f;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #2d5016;
+    font-weight: 600;
+    position: relative;
+    transition: all 0.3s ease;
+    padding: 0.5rem 0;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #56ab2f, #a8e063);
+    transition: width 0.3s ease;
+    border-radius: 2px;
+}
+
+.nav-links a:hover {
+    color: #56ab2f;
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+.menu-toggle {
+    display: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #2d5016;
+    font-weight: bold;
+    margin-left: auto;
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        background: white;
+        margin-top: 1rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .nav-links.active {
+        display: block;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 0.8rem;
+        text-align: center;
+    }
+
+    .header {
+        flex-direction: row;
+    }
+
+    .menu-toggle {
+        position: absolute;
+        right: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
+
+/* HERO SECTION */
+.hero{
+    text-align: center;
+    padding: 60px 40px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.hero h1{
+    color: #1b5e20;
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+}
+
+.hero p{
+    color: #555;
+    font-size: 18px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* SCHEMES SECTION */
+.schemes-container{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 40px 80px;
+}
+
+.schemes{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 35px;
+}
+
+.card{
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    border: 1px solid rgba(46, 125, 50, 0.1);
+}
+
+.card::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2e7d32, #66bb6a);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.card:hover{
+    transform: translateY(-12px);
+    box-shadow: 0 16px 48px rgba(46, 125, 50, 0.2);
+}
+
+.card:hover::before{
+    transform: scaleX(1);
+}
+
+.card-image{
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.card:hover .card-image{
+    transform: scale(1.1);
+}
+
+.card-content{
+    padding: 24px;
+}
+
+.card-content h3{
+    color: #1b5e20;
+    font-size: 22px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.card:hover .card-content h3{
+    color: #2e7d32;
+}
+
+.card-content p{
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.card-icon{
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+.card:hover .card-icon{
+    transform: rotate(15deg) scale(1.1);
+}
+
+/* POPUP */
+.popup{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+.popup:target{
+    display: flex;
+}
+
+@keyframes fadeIn{
+    from{ opacity: 0; }
+    to{ opacity: 1; }
+}
+
+.popup-box{
+    background: white;
+    width: 100%;
+    max-width: 700px;
+    padding: 40px;
+    border-radius: 20px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.4s ease;
+    position: relative;
+}
+
+@keyframes slideUp{
+    from{
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to{
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.popup-box h2{
+    color: #1b5e20;
+    font-size: 32px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid #66bb6a;
+}
+
+.popup-box > p{
+    color: #444;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.popup-box h4{
+    color: #2e7d32;
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.popup-box h4::before{
+    content: '✓';
+    background: #66bb6a;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.popup-box ul{
+    margin-left: 30px;
+    margin-top: 8px;
+}
+
+.popup-box li{
+    margin-bottom: 10px;
+    color: #555;
+    line-height: 1.6;
+    position: relative;
+    padding-left: 10px;
+}
+
+.popup-box li::marker{
+    color: #66bb6a;
+    font-weight: bold;
+}
+
+.popup-actions{
+    text-align: center;
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.btn{
+    display: inline-block;
+    padding: 12px 35px;
+    text-decoration: none;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 15px;
+}
+
+.btn-apply{
+    background: linear-gradient(135deg, #FF9800, #F57C00);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+}
+
+.btn-apply:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+}
+
+.btn-close{
+    background: #e0e0e0;
+    color: #333;
+}
+
+.btn-close:hover{
+    background: #d0d0d0;
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+.footer {
+    background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%);
+    color: white;
+    text-align: center;
+    padding: 3.5rem 5%;
+    margin-top: 4rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.2);
+}
+
+.footer h3 {
+    font-size: 2.2rem;
+    margin-bottom: 0.8rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.footer p {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    opacity: 0.95;
+}
+
+.footer span {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+
+/* SCROLLBAR */
+.popup-box::-webkit-scrollbar{
+    width: 8px;
+}
+
+.popup-box::-webkit-scrollbar-track{
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.popup-box::-webkit-scrollbar-thumb{
+    background: #66bb6a;
+    border-radius: 10px;
+}
+
+.popup-box::-webkit-scrollbar-thumb:hover{
+    background: #2e7d32;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px){
+    .hero h1{
+        font-size: 36px;
+    }
+
+    .schemes{
+        grid-template-columns: 1fr;
+    }
+
+    .popup-box{
+        padding: 30px 20px;
+    }
+
+    .popup-actions{
+        flex-direction: column;
+    }
+
+    .btn{
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="logo">🌱 Smart Agro</div>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="disease.html">Plant Disease Detection</a>
+        <a href="weather.html">Weather Advisory</a>
+        <a href="soil.html">Soil & Moisture</a>
+        <a href="govt-schemes.html">Govt Schemes</a>
+        <a href="contact.html">Contact Us</a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Government Schemes for Farmers</h1>
+    <p>Explore various government initiatives designed to support and empower farmers across India</p>
+</section>
+
+<!-- SCHEMES -->
+<div class="schemes-container">
+    <section class="schemes">
+
+        <a href="#s1" class="card">
+            <div class="card-icon">💰</div>
+            <img src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=600" alt="PM-KISAN" class="card-image">
+            <div class="card-content">
+                <h3>PM-KISAN Yojana</h3>
+                <p>Direct income support of ₹6000 annually to eligible farmer families</p>
+            </div>
+        </a>
+
+        <a href="#s2" class="card">
+            <div class="card-icon">🛡️</div>
+            <img src="https://static.vecteezy.com/system/resources/previews/004/733/904/non_2x/crop-protection-agricultural-insurance-icon-logo-vector.jpg" alt="Crop Insurance" class="card-image">
+            <div class="card-content">
+                <h3>PM Fasal Bima Yojana</h3>
+                <p>Comprehensive crop insurance protection against natural calamities</p>
+            </div>
+        </a>
+
+        <a href="#s3" class="card">
+            <div class="card-icon">🌾</div>
+            <img src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=600" alt="Soil Health" class="card-image">
+            <div class="card-content">
+                <h3>Soil Health Card Scheme</h3>
+                <p>Free soil testing with personalized nutrient recommendations</p>
+            </div>
+        </a>
+
+        <a href="#s4" class="card">
+            <div class="card-icon">💳</div>
+            <img src="https://images.unsplash.com/photo-1589923188900-85dae523342b?w=600" alt="Credit Card" class="card-image">
+            <div class="card-content">
+                <h3>Kisan Credit Card</h3>
+                <p>Easy access to affordable credit for all farming needs</p>
+            </div>
+        </a>
+
+        <a href="#s5" class="card">
+            <div class="card-icon">💧</div>
+            <img src="https://agri-route.com/cdn/shop/articles/wepik-2022513-9459.jpg?v=1687588095&width=1100" alt="Irrigation" class="card-image">
+            <div class="card-content">
+                <h3>PM Krishi Sinchai Yojana</h3>
+                <p>Irrigation support for better water use efficiency</p>
+            </div>
+        </a>
+
+        <a href="#s6" class="card">
+            <div class="card-icon">🏪</div>
+            <img src="https://images.unsplash.com/photo-1523741543316-beb7fc7023d8?w=600" alt="e-NAM" class="card-image">
+            <div class="card-content">
+                <h3>e-NAM Platform</h3>
+                <p>Online agricultural marketplace for transparent trading</p>
+            </div>
+        </a>
+
+        <a href="#s7" class="card">
+            <div class="card-icon">🐄</div>
+            <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600" alt="Livestock" class="card-image">
+            <div class="card-content">
+                <h3>Livestock Insurance Scheme</h3>
+                <p>Financial protection for your livestock against unforeseen events</p>
+            </div>
+        </a>
+
+        <a href="#s8" class="card">
+            <div class="card-icon">👴</div>
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600" alt="Pension" class="card-image">
+            <div class="card-content">
+                <h3>PM Kisan Maandhan</h3>
+                <p>Pension scheme ensuring financial security in old age</p>
+            </div>
+        </a>
+
+        <a href="#s9" class="card">
+            <div class="card-icon">📈</div>
+            <img src="https://media.istockphoto.com/id/1550084569/vector/thin-line-editable-food-security-icon-concept.jpg?s=612x612&w=0&k=20&c=-rJ1VXTDkMb6gTp2OZL2ctKcJLAkI_g2QxPuOcYFfhA=" alt="Food Security" class="card-image">
+            <div class="card-content">
+                <h3>National Food Security Mission</h3>
+                <p>Initiative to increase production and productivity of crops</p>
+            </div>
+        </a>
+
+        <a href="#s10" class="card">
+            <div class="card-icon">🌿</div>
+            <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=600" alt="Organic Farming" class="card-image">
+            <div class="card-content">
+                <h3>Paramparagat Krishi Yojana</h3>
+                <p>Promoting sustainable organic farming practices</p>
+            </div>
+        </a>
+
+    </section>
+</div>
+
+<!-- POPUPS -->
+
+<div class="popup" id="s1"><div class="popup-box">
+    <h2>PM-KISAN Yojana</h2>
+    <p>The Pradhan Mantri Kisan Samman Nidhi provides direct income support to eligible farmer families across India to supplement their financial needs for procuring various inputs and meeting other agricultural expenses.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>All landholding farmers' families</li>
+        <li>Small and marginal farmers are prioritized</li>
+    </ul>
+    <h4>Required Documents</h4>
+    <ul>
+        <li>Aadhaar Card (mandatory)</li>
+        <li>Land ownership records or certificates</li>
+        <li>Active bank account with correct details</li>
+        <li>Mobile number linked to Aadhaar</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>₹6000 per year transferred directly to bank account</li>
+        <li>Payment in three equal installments of ₹2000 each</li>
+        <li>No intermediaries - direct benefit transfer</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://pmkisan.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s2"><div class="popup-box">
+    <h2>PM Fasal Bima Yojana</h2>
+    <p>This comprehensive insurance scheme provides financial support to farmers suffering crop loss or damage arising from unforeseen events, ensuring stability in farm income.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>All farmers growing notified crops in notified areas</li>
+        <li>Sharecroppers and tenant farmers also eligible</li>
+    </ul>
+    <h4>Required Documents</h4>
+    <ul>
+        <li>Aadhaar Card</li>
+        <li>Bank account passbook</li>
+        <li>Land records (Khata/Khatian number)</li>
+        <li>Proof of crop sowing</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Coverage for pre-sowing to post-harvest losses</li>
+        <li>Protection against natural calamities, pests & diseases</li>
+        <li>Low premium rates with government subsidy</li>
+        <li>Quick claim settlement process</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://pmfby.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s3"><div class="popup-box">
+    <h2>Soil Health Card Scheme</h2>
+    <p>This scheme provides farmers with detailed information about the nutrient status of their soil along with recommendations on appropriate dosage of nutrients to improve soil health and fertility.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>All farmers across the country</li>
+        <li>Both individual and institutional landholders</li>
+    </ul>
+    <h4>Required Documents</h4>
+    <ul>
+        <li>Land ownership records</li>
+        <li>Identity proof</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Free soil sample testing</li>
+        <li>Customized fertilizer recommendations</li>
+        <li>Improved soil fertility and health</li>
+        <li>Reduced fertilizer costs by 10-15%</li>
+        <li>Better crop yield and quality</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://soilhealth.dac.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s4"><div class="popup-box">
+    <h2>Kisan Credit Card (KCC)</h2>
+    <p>KCC provides timely and adequate credit to farmers for their cultivation needs and other expenses at concessional interest rates with flexible repayment options.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>Individual/joint borrower farmers</li>
+        <li>Tenant farmers, oral lessees & sharecroppers</li>
+        <li>Self Help Groups (SHGs) or Joint Liability Groups (JLGs)</li>
+    </ul>
+    <h4>Required Documents</h4>
+    <ul>
+        <li>Identity proof (Aadhaar/PAN/Voter ID)</li>
+        <li>Address proof</li>
+        <li>Land documents or tenancy agreement</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Credit up to ₹3 lakhs without collateral</li>
+        <li>Interest rate as low as 4% per annum</li>
+        <li>Flexible repayment schedule</li>
+        <li>Coverage for allied activities like dairy, fishery</li>
+        <li>Built-in insurance coverage</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://www.india.gov.in/spotlight/kisan-credit-card-kcc-scheme" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s5"><div class="popup-box">
+    <h2>PM Krishi Sinchai Yojana</h2>
+    <p>This scheme aims to expand cultivable area under irrigation, improve water use efficiency, and ensure better water management for sustainable agriculture.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>All categories of farmers</li>
+        <li>Focus on areas with low irrigation coverage</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Financial assistance for drip/sprinkler irrigation</li>
+        <li>Subsidy on micro-irrigation systems</li>
+        <li>Development of water sources</li>
+        <li>Better irrigation coverage and efficiency</li>
+        <li>Higher crop productivity and income</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://pmksy.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s6"><div class="popup-box">
+    <h2>e-NAM (Electronic National Agriculture Market)</h2>
+    <p>A pan-India electronic trading portal that networks existing agricultural produce markets to create a unified national market for agricultural commodities.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>Registered farmers</li>
+        <li>Licensed traders and commission agents</li>
+        <li>Buyers from agricultural value chain</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Better price discovery through competitive bidding</li>
+        <li>Transparent auction process</li>
+        <li>Direct payment to farmers' bank accounts</li>
+        <li>Reduced transaction costs</li>
+        <li>Access to nationwide market</li>
+        <li>Quality-based pricing</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://www.enam.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s7"><div class="popup-box">
+    <h2>Livestock Insurance Scheme</h2>
+    <p>This scheme provides insurance protection mechanism to farmers against loss of their animals due to death, ensuring financial stability for livestock-dependent families.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>All farmers and livestock owners</li>
+        <li>Animals must be healthy and aged 2-8 years</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Insurance coverage for cattle, buffalo, sheep, goat, pig</li>
+        <li>Compensation up to market value of insured animal</li>
+        <li>Subsidized premium rates</li>
+        <li>Protection against natural and accidental death</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://dahd.nic.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s8"><div class="popup-box">
+    <h2>PM Kisan Maandhan Yojana</h2>
+    <p>A voluntary and contributory pension scheme for small and marginal farmers to ensure financial security and social protection in their old age.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>Small and marginal farmers aged 18-40 years</li>
+        <li>Cultivable land up to 2 hectares</li>
+    </ul>
+    <h4>Required Documents</h4>
+    <ul>
+        <li>Aadhaar Card</li>
+        <li>Bank account passbook</li>
+        <li>Land ownership documents</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Assured monthly pension of ₹3000 after 60 years</li>
+        <li>Affordable monthly contribution (₹55-₹200 based on age)</li>
+        <li>Government matches the contribution</li>
+        <li>Family pension in case of farmer's death</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://maandhan.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s9"><div class="popup-box">
+    <h2>National Food Security Mission</h2>
+    <p>A centrally sponsored scheme aimed at increasing production and productivity of rice, wheat, pulses, coarse cereals and commercial crops through area expansion and productivity enhancement.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>Farmers cultivating notified crops in identified districts</li>
+        <li>All categories of farmers eligible</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Promotion of improved crop varieties</li>
+        <li>Distribution of quality seeds and inputs</li>
+        <li>Training on modern farming techniques</li>
+        <li>Technology demonstration and extension</li>
+        <li>Enhanced productivity and farm income</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://nfsm.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<div class="popup" id="s10"><div class="popup-box">
+    <h2>Paramparagat Krishi Vikas Yojana (PKVY)</h2>
+    <p>This scheme promotes organic farming through a cluster-based approach and provides support to farmers for organic inputs, certification, and marketing.</p>
+    <h4>Eligibility Criteria</h4>
+    <ul>
+        <li>Farmers practicing or willing to adopt organic farming</li>
+        <li>Groups/clusters of 50 or more farmers</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+        <li>Financial assistance up to ₹50,000 per hectare over 3 years</li>
+        <li>Support for organic inputs and biological agents</li>
+        <li>Certification assistance</li>
+        <li>Training and capacity building</li>
+        <li>Improved soil health and sustainability</li>
+        <li>Premium price for organic produce</li>
+    </ul>
+    <div class="popup-actions">
+        <a href="https://pgsindia-ncof.gov.in/" target="_blank" class="btn btn-apply">Apply Now</a>
+        <a href="#" class="btn btn-close">Close</a>
+    </div>
+</div></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <h3>🌿 Smart Agro</h3>
+    <p>Empowering Farmers Through Technology</p>
+    <span>© 2025 Smart Agro | Academic Project</span>
+</footer>
+
+<script>
+function toggleMenu() {
+    const nav = document.querySelector('.nav-links');
+    const menu = document.querySelector('.menu-toggle');
+    nav.classList.toggle('active');
+    if (nav.classList.contains('active')) {
+        menu.style.display = 'none';
+    } else {
+        menu.style.display = 'block';
+    }
+}
+</script>
+
+</body>
+</html>

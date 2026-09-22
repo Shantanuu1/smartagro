@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore Smart Agro</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    background:#f8f9fa;
+    min-height:100vh;
+}
+
+/* HEADER */
+.header{
+    position:sticky;
+    top:0;
+    background:white;
+    padding:20px 80px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.logo{
+    font-size:32px;
+    font-weight:700;
+    color:#4CAF50;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.logo i{
+    font-size:36px;
+}
+
+.nav-links{
+    display:flex;
+    gap:40px;
+    align-items:center;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#333;
+    font-size:16px;
+    font-weight:500;
+    transition:all 0.3s;
+    position:relative;
+}
+
+.nav-links a::after{
+    content:'';
+    position:absolute;
+    bottom:-8px;
+    left:50%;
+    width:0;
+    height:3px;
+    background:#4CAF50;
+    transition:all 0.4s ease;
+    transform:translateX(-50%);
+}
+
+.nav-links a:hover{
+    color:#4CAF50;
+}
+
+.nav-links a:hover::after{
+    width:100%;
+}
+
+/* HERO */
+.hero{
+    background:linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+    padding:80px 80px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:60px;
+    min-height:500px;
+    position:relative;
+    overflow:hidden;
+}
+
+.hero::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.05" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,133.3C672,139,768,181,864,181.3C960,181,1056,139,1152,122.7C1248,107,1344,117,1392,122.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x bottom;
+    animation:wave 10s linear infinite;
+}
+
+@keyframes wave{
+    0%{background-position-x:0}
+    100%{background-position-x:1440px}
+}
+
+.hero-content{
+    flex:1;
+    position:relative;
+    z-index:1;
+}
+
+.hero h1{
+    color:white;
+    font-size:56px;
+    font-weight:700;
+    margin-bottom:25px;
+    line-height:1.2;
+    text-shadow:2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.hero p{
+    color:white;
+    font-size:20px;
+    line-height:1.6;
+    margin-bottom:35px;
+    opacity:0.95;
+}
+
+.cta-button{
+    display:inline-block;
+    background:#FF9800;
+    color:white;
+    padding:18px 45px;
+    border-radius:50px;
+    text-decoration:none;
+    font-size:18px;
+    font-weight:600;
+    transition:all 0.3s;
+    box-shadow:0 8px 20px rgba(255,152,0,0.3);
+}
+
+.cta-button:hover{
+    background:#F57C00;
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(255,152,0,0.4);
+}
+
+.hero-image{
+    flex:1;
+    position:relative;
+    z-index:1;
+}
+
+.hero-image img{
+    width:100%;
+    max-width:600px;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.2);
+    animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%, 100%{transform:translateY(0px)}
+    50%{transform:translateY(-20px)}
+}
+
+/* FEATURES */
+.features-container{
+    max-width:1400px;
+    margin:80px auto;
+    padding:0 80px;
+}
+
+.section-title{
+    text-align:center;
+    font-size:42px;
+    color:#333;
+    margin-bottom:20px;
+    font-weight:700;
+}
+
+.section-subtitle{
+    text-align:center;
+    font-size:18px;
+    color:#666;
+    margin-bottom:60px;
+}
+
+.features{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:40px;
+}
+
+/* FEATURE CARD */
+.feature-card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor:pointer;
+    text-decoration:none;
+    color:inherit;
+    display:block;
+}
+
+.feature-card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 20px 50px rgba(0,0,0,0.15);
+}
+
+.card-image{
+    width:100%;
+    height:220px;
+    overflow:hidden;
+    position:relative;
+}
+
+.card-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform 0.5s;
+}
+
+.feature-card:hover .card-image img{
+    transform:scale(1.1);
+}
+
+.card-icon-overlay{
+    position:absolute;
+    top:20px;
+    right:20px;
+    width:60px;
+    height:60px;
+    background:rgba(76, 175, 80, 0.95);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:28px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.card-content{
+    padding:30px;
+}
+
+.feature-card h3{
+    color:#333;
+    margin-bottom:15px;
+    font-size:22px;
+    font-weight:600;
+}
+
+.feature-card p{
+    font-size:15px;
+    color:#666;
+    line-height:1.7;
+    margin-bottom:20px;
+}
+
+.card-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:#4CAF50;
+    font-weight:600;
+    font-size:15px;
+    transition:all 0.3s;
+}
+
+.card-link:hover{
+    gap:12px;
+}
+
+/* FOOTER */
+      .footer {
+    background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%);
+    color: white;
+    text-align: center;
+    padding: 3.5rem 5%;
+    margin-top: 4rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.2);
+}
+
+.footer h3 {
+    font-size: 2.2rem;
+    margin-bottom: 0.8rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.footer p {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    opacity: 0.95;
+}
+
+.footer span {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+/* ===============================
+   RESPONSIVE DESIGN
+   =============================== */
+
+/* -------- Tablets (≤1024px) -------- */
+@media (max-width: 1024px) {
+
+    .header {
+        padding: 16px 40px;
+    }
+
+    .nav-links {
+        gap: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero {
+        flex-direction: column;
+        padding: 60px 40px;
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .hero p {
+        font-size: 18px;
+    }
+
+    .hero-image img {
+        max-width: 480px;
+    }
+
+    .features-container {
+        padding: 0 40px;
+    }
+
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+    }
+}
+
+/* -------- Mobile (≤600px) -------- */
+@media (max-width: 600px) {
+
+    .header {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .hero {
+        padding: 50px 20px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .cta-button {
+        padding: 14px 32px;
+        font-size: 16px;
+    }
+
+    .hero-image img {
+        max-width: 100%;
+        border-radius: 15px;
+    }
+
+    .features-container {
+        margin: 50px auto;
+        padding: 0 20px;
+    }
+
+    .section-title {
+        font-size: 30px;
+    }
+
+    .section-subtitle {
+        font-size: 16px;
+        margin-bottom: 40px;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .card-image {
+        height: 190px;
+    }
+
+    .footer {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .footer h3 {
+        font-size: 1.8rem;
+    }
+
+    .footer p {
+        font-size: 1rem;
+    }
+}
+/* ===============================
+   MOBILE HAMBURGER NAVBAR (RIGHT)
+   =============================== */
+
+.menu-toggle {
+    display: none;
+    font-size: 26px;
+    cursor: pointer;
+    color: #333;
+}
+
+/* MOBILE ONLY */
+@media (max-width: 768px) {
+
+    .header {
+        position: relative;
+    }
+
+    .menu-toggle {
+        display: block;
+        position: absolute;
+        right: 20px;     /* 👉 RIGHT CORNER */
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: white;
+        flex-direction: column;
+        padding: 20px 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        z-index: 99;
+    }
+
+    .nav-links a {
+        padding: 15px 0;
+        text-align: center;
+        font-size: 18px;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="logo">
+        <div class="menu-toggle" onclick="openMenu()">
+    <i class="fa-solid fa-bars"></i>
+</div>
+
+        <i class="fa-solid fa-seedling"></i>
+        Smart Agro
+    </div>
+   <nav class="nav-links">
+  <a href="index.html">Home</a>
+  <a href="disease.html">Plant Disease Detection</a>
+  <a href="weather.html">Weather Advisory</a>
+  <a href="soil.html">Soil & Moisture</a>
+  <a href="govt-schemes.html">Govt Schemes</a>
+  <a href="contact.html">Contact Us</a>
+</nav>
+
+</header>
+
+<!-- HERO -->
+
+
+<!-- FEATURES -->
+<section class="features-container" id="features">
+    <h2 class="section-title">Our Core Features</h2>
+    <p class="section-subtitle">Comprehensive solutions to transform your farming experience</p>
+    
+    <div class="features">
+        <a href="disease.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=500&h=300&fit=crop" alt="Plant Disease Detection">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Plant Disease Detection</h3>
+                <p>Upload crop images for instant AI-powered disease identification with treatment recommendations and preventive measures.</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <a href="weather.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1592210454359-9043f067919b?w=500&h=300&fit=crop" alt="Weather Advisory">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-cloud-sun"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Weather Advisory</h3>
+                <p>Real-time weather forecasts, rainfall predictions, and crop-specific advisories to plan your farming activities effectively.</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <a href="soil.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=500&h=300&fit=crop" alt="Soil Monitoring">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Soil Moisture Sensor & DHT22 Sensor</h3>
+                <p>Continuous soil moisture monitoring with intelligent alerts to optimize water usage and prevent over or under-irrigation.</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <a href="medicine.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=500&h=300&fit=crop" alt="DHT Sensor">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-temperature-half"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Medicine Store</h3>
+                <p>Online fertilizer for crops cultivation</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <a href="govt-schemes.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=500&h=300&fit=crop" alt="Government Schemes">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Government Schemes</h3>
+                <p>Complete information on farmer welfare schemes, eligibility criteria, required documents, and application procedures.</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+
+        <a href="tractor.html" class="feature-card">
+            <div class="card-image">
+                <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=500&h=300&fit=crop" alt="Government Schemes">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Tractor Services</h3>
+                <p>Complete information on farmer welfare schemes, eligibility criteria, required documents, and application procedures.</p>
+                <span class="card-link">Learn More <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-bottom">
+        <h3>🌿 Smart Agro</h3>
+    <p>Empowering Farmers Through Technology</p>
+    <span>© 2025 Smart Agro | Academic Project</span>
+    </div>
+</footer>
+
+</body>
+<script>
+function openMenu() {
+    document.querySelector('.nav-links').classList.add('active');
+    document.querySelector('.menu-toggle').style.display = 'none';
+}
+</script>
+
+</html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agro – Online & Offline Fertilizer System</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+            border-bottom: 3px solid #56ab2f;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d5016;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #56ab2f, #a8e063);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-links a:hover { color: #56ab2f; }
+        .nav-links a:hover::after { width: 100%; }
+
+        .cart-nav-btn {
+            cursor: pointer;
+            background: linear-gradient(135deg, #56ab2f, #2d5016);
+            color: #2d5016;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(86,171,47,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-nav-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(86,171,47,0.4); }
+
+        .cart-count {
+            background: #a8e063;
+            color: #2d5016;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #2d5016;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; position: absolute; right: 5%; top: 50%; transform: translateY(-50%); }
+            .nav-links { display: none; width: 100%; background: white; margin-top: 1rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+            .nav-links.active { display: block; }
+            .nav-links a { display: block; padding: 0.8rem; text-align: center; }
+            .header { flex-direction: row; }
+        }
+
+        /* PAGE HEADER */
+        .page-header { text-align: center; padding: 4rem 5% 2rem; color: white; }
+        .page-header h1 { font-size: 3rem; font-weight: 800; text-shadow: 3px 3px 8px rgba(0,0,0,0.3); margin-bottom: 0.8rem; }
+        .page-header p { font-size: 1.2rem; opacity: 0.95; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); }
+
+        /* CONTAINER */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 5% 5rem; }
+
+        /* SECTION TITLE */
+        .section-title { text-align: center; color: white; font-size: 2.2rem; font-weight: 800; margin: 3rem 0 2rem; text-shadow: 2px 2px 6px rgba(0,0,0,0.25); }
+
+        /* GRID */
+        .store { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        @media (max-width: 900px) { .store { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .store { grid-template-columns: 1fr; } }
+
+        /* CARD */
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(86,171,47,0.08), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .card:hover::before { left: 100%; }
+        .card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 25px 60px rgba(86,171,47,0.25); border-color: #56ab2f; }
+
+        .card img {
+            width: 100%; height: 150px; object-fit: contain;
+            background: linear-gradient(135deg, #f8fff9, #e8f5e9);
+            padding: 10px; border-radius: 15px; margin-bottom: 1rem;
+            border: 2px solid rgba(86,171,47,0.15); transition: transform 0.3s ease;
+        }
+
+        .card:hover img { transform: scale(1.05); }
+
+        .card h3 {
+            text-align: center; font-size: 1.2rem; font-weight: 700;
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .price { text-align: center; font-size: 1.5rem; color: #f39c12; font-weight: 800; margin-bottom: 0.8rem; }
+
+        .theory {
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, #f8fff9, #e8f5e9);
+            padding: 10px 12px; border-left: 4px solid #56ab2f;
+            border-radius: 0 10px 10px 0; margin-bottom: 1rem;
+            line-height: 1.6; color: #555; flex-grow: 1;
+        }
+
+        .theory b { color: #2d5016; }
+
+        .card-btns { display: flex; gap: 0.6rem; margin-top: auto; }
+
+        .card-btns button {
+            flex: 1; padding: 0.8rem 0.5rem; border: none; border-radius: 50px;
+            font-size: 0.9rem; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .btn-buy { background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%); color: white; box-shadow: 0 6px 15px rgba(86,171,47,0.3); }
+        .btn-buy:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(86,171,47,0.45); }
+
+        .btn-cart { background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%); color: white; box-shadow: 0 6px 15px rgba(86,171,47,0.3); }
+        .btn-cart:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(86,171,47,0.45); }
+
+        .card a { text-decoration: none; display: block; }
+
+        /* MAP BOX */
+        .map-box { background: white; padding: 25px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 3px solid rgba(86,171,47,0.2); margin-top: 1rem; }
+        .map-box iframe { width: 100%; height: 420px; border: none; border-radius: 15px; }
+
+        /* ============ CART SIDEBAR ============ */
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 3000; display: none; }
+        .cart-overlay.active { display: block; }
+
+        .cart-sidebar {
+            position: fixed; top: 0; right: -480px;
+            width: 460px; max-width: 95vw; height: 100vh;
+            background: white; z-index: 3001;
+            box-shadow: -10px 0 50px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 25px 0 0 25px;
+        }
+
+        .cart-sidebar.active { right: 0; }
+
+        .cart-header {
+            padding: 1.5rem 2rem; border-bottom: 2px solid #f0f0f0;
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, #f8fff9, #e8f5e9);
+            border-radius: 25px 0 0 0;
+        }
+
+        .cart-header h2 {
+            font-size: 1.5rem; font-weight: 800;
+            background: linear-gradient(135deg, #56ab2f, #2d5016);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .cart-close { font-size: 1.8rem; cursor: pointer; color: #666; transition: color 0.3s; background: none; border: none; font-family: inherit; }
+        .cart-close:hover { color: #56ab2f; }
+
+        .cart-items { flex: 1; overflow-y: auto; padding: 1rem 2rem; }
+        .cart-items::-webkit-scrollbar { width: 6px; }
+        .cart-items::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .cart-items::-webkit-scrollbar-thumb { background: #56ab2f; border-radius: 10px; }
+
+        .cart-empty { text-align: center; padding: 3rem 1rem; color: #999; }
+        .cart-empty .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .cart-empty p { font-size: 1.1rem; }
+
+        .cart-item {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem; background: linear-gradient(135deg, #f8fff9, #e8f5e9);
+            border-radius: 15px; margin-bottom: 0.8rem;
+            border: 2px solid rgba(86,171,47,0.15); transition: all 0.3s ease;
+        }
+
+        .cart-item:hover { box-shadow: 0 4px 15px rgba(86,171,47,0.15); border-color: #56ab2f; }
+
+        .cart-item-img { width: 65px; height: 65px; object-fit: contain; background: white; border-radius: 10px; padding: 5px; border: 2px solid rgba(86,171,47,0.2); flex-shrink: 0; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 700; color: #2d5016; font-size: 1rem; margin-bottom: 0.3rem; }
+        .cart-item-price { color: #56ab2f; font-weight: 800; font-size: 0.95rem; }
+        .cart-item-subtotal { color: #555; font-size: 0.85rem; margin-top: 0.2rem; }
+
+        .qty-controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+
+        .qty-btn {
+            width: 28px; height: 28px; border: 2px solid #56ab2f; background: white;
+            color: #56ab2f; border-radius: 50%; font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center;
+            justify-content: center; line-height: 1; font-family: inherit;
+        }
+
+        .qty-btn:hover { background: #56ab2f; color: white; }
+        .qty-display { font-weight: 700; color: #2d5016; font-size: 1rem; min-width: 24px; text-align: center; }
+
+        .remove-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: #ccc; transition: color 0.2s; flex-shrink: 0; font-family: inherit; }
+        .remove-btn:hover { color: #e74c3c; }
+
+        .cart-footer { padding: 1.5rem 2rem; border-top: 2px solid #f0f0f0; background: white; border-radius: 0 0 0 25px; }
+
+        .cart-summary { background: linear-gradient(135deg, #f8fff9, #e8f5e9); border-radius: 15px; padding: 1rem 1.2rem; margin-bottom: 1rem; border: 2px solid rgba(86,171,47,0.2); }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; color: #555; }
+        .summary-row.total { font-size: 1.2rem; font-weight: 800; color: #2d5016; border-top: 2px solid rgba(86,171,47,0.3); padding-top: 0.6rem; margin-top: 0.4rem; margin-bottom: 0; }
+        .summary-row.total span:last-child { color: #56ab2f; }
+
+        .checkout-btn {
+            width: 100%; padding: 1.1rem;
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            color: white; border: none; border-radius: 50px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(86,171,47,0.3);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin-bottom: 0.7rem;
+        }
+
+        .checkout-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(86,171,47,0.45); }
+
+        .clear-btn {
+            width: 100%; padding: 0.8rem; background: none;
+            border: 2px solid #e0e0e0; border-radius: 50px;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            color: #999; transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .clear-btn:hover { border-color: #e74c3c; color: #e74c3c; }
+
+        /* POPUP */
+        .popup { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 9999; }
+
+        .popup-content {
+            background: white; width: 90%; max-width: 440px; padding: 2rem;
+            border-radius: 30px; box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+            border: 3px solid rgba(86,171,47,0.3); animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .popup-content img { width: 100%; height: 170px; object-fit: contain; background: linear-gradient(135deg, #f8fff9, #e8f5e9); border-radius: 15px; padding: 10px; border: 2px solid rgba(86,171,47,0.2); margin-bottom: 1rem; }
+        .popup-content h2 { background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .popup-content p { color: #555; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; }
+        .popup-content label { font-weight: 600; color: #2d5016; display: block; margin-bottom: 0.4rem; }
+
+        .popup-content input[type="number"] {
+            width: 100%; padding: 0.8rem 1rem; border: 2px solid #e0e0e0;
+            border-radius: 12px; font-size: 1rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: border-color 0.3s; margin-bottom: 0.8rem;
+        }
+
+        .popup-content input[type="number"]:focus { outline: none; border-color: #56ab2f; box-shadow: 0 0 0 4px rgba(86,171,47,0.1); }
+
+        .popup-price { text-align: center; font-size: 1.6rem; color: #56ab2f; font-weight: 800; margin-bottom: 1rem; }
+
+        .popup-btns { display: flex; gap: 0.8rem; }
+
+        .popup-btns button { flex: 1; padding: 1rem; border: none; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        .popup-buy-btn { background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%); color: white; box-shadow: 0 8px 20px rgba(86,171,47,0.3); }
+        .popup-buy-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(86,171,47,0.45); }
+
+        .popup-addcart-btn { background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%); color: #2d5016; box-shadow: 0 8px 20px rgba(86,171,47,0.3); }
+        .popup-addcart-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(86,171,47,0.45); }
+
+        .close { float: right; font-size: 1.8rem; cursor: pointer; color: #666; line-height: 1; transition: color 0.3s; }
+        .close:hover { color: #56ab2f; }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, #56ab2f, #2d5016);
+            color: white; padding: 1rem 2rem; border-radius: 50px;
+            font-weight: 700; font-size: 1rem; z-index: 9999;
+            transition: transform 0.4s ease; box-shadow: 0 10px 30px rgba(86,171,47,0.4);
+            white-space: nowrap;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* FOOTER */
+        .footer { background: linear-gradient(135deg, #2d5016 0%, #56ab2f 100%); color: white; text-align: center; padding: 3.5rem 5%; position: relative; z-index: 1; box-shadow: 0 -5px 30px rgba(0,0,0,0.2); }
+        .footer h3 { font-size: 2.2rem; margin-bottom: 0.8rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .footer p { font-size: 1.2rem; margin-bottom: 1rem; opacity: 0.95; }
+        .footer span { font-size: 1rem; opacity: 0.85; }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">🌱 Smart Agro</div>
+        <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="disease.html">Plant Disease Detection</a>
+            <a href="weather.html">Weather Advisory</a>
+            <a href="soil.html">Soil & Moisture</a>
+            <a href="govt-schemes.html">Govt Schemes</a>
+            <a href="contact.html">Contact Us</a>
+            <button class="cart-nav-btn" onclick="openCart()">
+                🛒 Cart <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1>🌾 Online Medicine Store</h1>
+        <p>Crop Disease Remedies & Fertilizers — Delivered to Your Farm</p>
+    </div>
+
+    <div class="container">
+
+        <div class="store">
+
+            <div class="card">
+                <img src="https://agriplexindia.com/cdn/shop/products/RidomilGold_3.png">
+                <h3>Ridomil Gold</h3>
+                <div class="price">₹520</div>
+                <div class="theory"><b>Crop:</b> Potato<br><b>Disease:</b> Late Blight<br><b>Benefit:</b> Prevents fungal crop loss.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Ridomil Gold','₹520','Potato – Late Blight','Controls fungal infection.','https://agriplexindia.com/cdn/shop/products/RidomilGold_3.png')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Ridomil Gold',520,'https://agriplexindia.com/cdn/shop/products/RidomilGold_3.png')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://www.bighaat.com/_next/image?url=https%3A%2F%2Fmedia.bighaat.com%2Fproducts%2Fconfidor_en_1.webp.webp&w=3840&q=75">
+                <h3>Confidor</h3>
+                <div class="price">₹410</div>
+                <div class="theory"><b>Crop:</b> Tomato<br><b>Disease:</b> Whitefly<br><b>Benefit:</b> Stops virus spread.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Confidor','₹410','Tomato – Whitefly','Controls sucking pests.','https://www.bighaat.com/_next/image?url=https%3A%2F%2Fmedia.bighaat.com%2Fproducts%2Fconfidor_en_1.webp.webp&w=3840&q=75')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Confidor',410,'https://www.bighaat.com/_next/image?url=https%3A%2F%2Fmedia.bighaat.com%2Fproducts%2Fconfidor_en_1.webp.webp&w=3840&q=75')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://agrosiaa.com/uploads/userdata/seller/64a923ff8c0bc3217d9b6fa1ef088c43f0e05c18/product_images/8220608873580211bccdde844e31583b715b3198664976e498.jpg">
+                <h3>Coragen</h3>
+                <div class="price">₹720</div>
+                <div class="theory"><b>Crop:</b> Corn<br><b>Disease:</b> Armyworm<br><b>Benefit:</b> Long-term protection.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Coragen','₹720','Corn – Armyworm','Stops caterpillar feeding.','https://agrosiaa.com/uploads/userdata/seller/64a923ff8c0bc3217d9b6fa1ef088c43f0e05c18/product_images/8220608873580211bccdde844e31583b715b3198664976e498.jpg')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Coragen',720,'https://agrosiaa.com/uploads/userdata/seller/64a923ff8c0bc3217d9b6fa1ef088c43f0e05c18/product_images/8220608873580211bccdde844e31583b715b3198664976e498.jpg')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://agriplexindia.com/cdn/shop/products/Actara_3_d7fcbccf-c72a-40a2-8546-7903cedd7ccc.png">
+                <h3>Actara</h3>
+                <div class="price">₹390</div>
+                <div class="theory"><b>Crop:</b> Chilli<br><b>Disease:</b> Thrips<br><b>Benefit:</b> Prevents leaf curl.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Actara','₹390','Chilli – Thrips','Controls sucking insects.','https://agriplexindia.com/cdn/shop/products/Actara_3_d7fcbccf-c72a-40a2-8546-7903cedd7ccc.png')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Actara',390,'https://agriplexindia.com/cdn/shop/products/Actara_3_d7fcbccf-c72a-40a2-8546-7903cedd7ccc.png')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://www.somaniagro.com/cdn/shop/files/luna-exp-500x500.png">
+                <h3>Luna Experience</h3>
+                <div class="price">₹680</div>
+                <div class="theory"><b>Crop:</b> Onion<br><b>Disease:</b> Purple Blotch<br><b>Benefit:</b> Controls leaf spots.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Luna Experience','₹680','Onion – Purple Blotch','Broad fungicide.','https://www.somaniagro.com/cdn/shop/files/luna-exp-500x500.png')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Luna Experience',680,'https://www.somaniagro.com/cdn/shop/files/luna-exp-500x500.png')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://agriplexindia.com/cdn/shop/products/AmistarTop-27.png">
+                <h3>Amistar Top</h3>
+                <div class="price">₹560</div>
+                <div class="theory"><b>Crop:</b> Brinjal<br><b>Disease:</b> Leaf Spot<br><b>Benefit:</b> Improves immunity.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Amistar Top','₹560','Brinjal – Leaf Spot','Prevents fungal disease.','https://agriplexindia.com/cdn/shop/products/AmistarTop-27.png')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Amistar Top',560,'https://agriplexindia.com/cdn/shop/products/AmistarTop-27.png')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSiKlhHdqCVWHzNn4zrvX8i6poru4WZktIzA&s">
+                <h3>Urea</h3>
+                <div class="price">₹280</div>
+                <div class="theory">Nitrogen fertilizer for growth.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Urea','₹280','Nitrogen Deficiency','Improves vegetative growth.','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSiKlhHdqCVWHzNn4zrvX8i6poru4WZktIzA&s')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Urea',280,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSiKlhHdqCVWHzNn4zrvX8i6poru4WZktIzA&s')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFBlNwKnaNKE3q-jl-8bcCAiGLt6D8eCxDUg&s">
+                <h3>DAP</h3>
+                <div class="price">₹1450</div>
+                <div class="theory">Phosphorus for roots.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('DAP','₹1450','Phosphorus Deficiency','Root development.','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFBlNwKnaNKE3q-jl-8bcCAiGLt6D8eCxDUg&s')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('DAP',1450,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFBlNwKnaNKE3q-jl-8bcCAiGLt6D8eCxDUg&s')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://royalsplant.com/wp-content/uploads/2024/08/NPK-4.jpg">
+                <h3>NPK 19:19:19</h3>
+                <div class="price">₹850</div>
+                <div class="theory">Balanced nutrients.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('NPK 19:19:19','₹850','Balanced Nutrition','Improves yield.','https://royalsplant.com/wp-content/uploads/2024/08/NPK-4.jpg')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('NPK 19:19:19',850,'https://royalsplant.com/wp-content/uploads/2024/08/NPK-4.jpg')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAUfdYVNR3W4kUj7BB9ZHfM5OUzTEowruSIA&s">
+                <h3>MOP</h3>
+                <div class="price">₹620</div>
+                <div class="theory">Potassium fertilizer.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('MOP','₹620','Potassium Deficiency','Improves fruit quality.','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAUfdYVNR3W4kUj7BB9ZHfM5OUzTEowruSIA&s')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('MOP',620,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAUfdYVNR3W4kUj7BB9ZHfM5OUzTEowruSIA&s')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://katyayanikrishidirect.com/cdn/shop/files/1_-_2025-07-04T160656.436.webp">
+                <h3>Zinc Sulphate</h3>
+                <div class="price">₹340</div>
+                <div class="theory">Zinc deficiency correction.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Zinc Sulphate','₹340','Zinc Deficiency','Improves growth.','https://katyayanikrishidirect.com/cdn/shop/files/1_-_2025-07-04T160656.436.webp')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Zinc Sulphate',340,'https://katyayanikrishidirect.com/cdn/shop/files/1_-_2025-07-04T160656.436.webp')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://abtec.in/wp-content/uploads/2023/10/neem.jpg">
+                <h3>Neem Cake</h3>
+                <div class="price">₹480</div>
+                <div class="theory">Organic pest control.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Neem Cake','₹480','Organic','Improves soil health.','https://abtec.in/wp-content/uploads/2023/10/neem.jpg')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Neem Cake',480,'https://abtec.in/wp-content/uploads/2023/10/neem.jpg')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://m.media-amazon.com/images/I/71p56y-5cfL._AC_UF1000,1000_QL80_.jpg">
+                <h3>Calcium Nitrate</h3>
+                <div class="price">₹590</div>
+                <div class="theory">Prevents blossom end rot.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Calcium Nitrate','₹590','Calcium Deficiency','Strengthens fruits.','https://m.media-amazon.com/images/I/71p56y-5cfL._AC_UF1000,1000_QL80_.jpg')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Calcium Nitrate',590,'https://m.media-amazon.com/images/I/71p56y-5cfL._AC_UF1000,1000_QL80_.jpg')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://cpimg.tistatic.com/9658299/b/1/1-kg-boron-20-water-soluble-micronutrients-fertilizer..jpg">
+                <h3>Boron 20%</h3>
+                <div class="price">₹420</div>
+                <div class="theory">Improves flowering.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Boron 20%','₹420','Boron Deficiency','Enhances fruit set.','https://cpimg.tistatic.com/9658299/b/1/1-kg-boron-20-water-soluble-micronutrients-fertilizer..jpg')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Boron 20%',420,'https://cpimg.tistatic.com/9658299/b/1/1-kg-boron-20-water-soluble-micronutrients-fertilizer..jpg')">+ Cart</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlYFRa2ZYCqSstxz5Cb-sHy6P6HDL10GSa4A&s">
+                <h3>Chelated Iron</h3>
+                <div class="price">₹750</div>
+                <div class="theory">Prevents leaf yellowing.</div>
+                <div class="card-btns">
+                    <button class="btn-buy" onclick="openPopup('Chelated Iron','₹750','Iron Deficiency','Restores green leaves.','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlYFRa2ZYCqSstxz5Cb-sHy6P6HDL10GSa4A&s')">Buy Now</button>
+                    <button class="btn-cart" onclick="addToCart('Chelated Iron',750,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlYFRa2ZYCqSstxz5Cb-sHy6P6HDL10GSa4A&s')">+ Cart</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TOP RECOMMENDED STORES -->
+        <h2 class="section-title">⭐ Top Recommended Fertilizer Stores</h2>
+        <div class="store">
+            <div class="card">
+                <img src="1.png">
+                <h3>Mahesh Krushi Seva Kendra</h3>
+                <div class="theory">📍 Pune, Maharashtra<br>Speciality: Seeds, Fungicides, Fertilizers</div>
+                <a href="https://maps.app.goo.gl/Wf5Pe4o3t9R7FM938" target="_blank">
+                    <button class="btn-buy" style="border-radius:50px;padding:0.9rem;width:100%;">View on Map</button>
+                </a>
+            </div>
+            <div class="card">
+                <img src="https://content.jdmagicbox.com/v2/comp/golaghat/p4/9999p3776.3776.231222031806.e6p4/catalogue/hamdoi-agro-gd-road-golaghat-agricultural-chemical-dealers-6pxcdlkbay.jpg">
+                <h3>Sanchit Krushi Udyog</h3>
+                <div class="theory">📍 Pune, Maharashtra<br>Speciality: Pesticides & Crop Solutions</div>
+                <a href="https://maps.app.goo.gl/usKTaKhaHVQX2rDA9?g_st=aw" target="_blank">
+                    <button class="btn-buy" style="border-radius:50px;padding:0.9rem;width:100%;">View on Map</button>
+                </a>
+            </div>
+            <div class="card">
+                <img src="https://www.pridiyos.co.in/wp-content/uploads/2021/01/Shree-Agro-organic-store-pridiyos-3-1024x768.jpeg">
+                <h3>Varad Agro Mall</h3>
+                <div class="theory">📍 Pune, Maharashtra<br>Speciality: Organic & Bio Products</div>
+                <a href="https://maps.app.goo.gl/MoyUpPBoQfPSD5dGA" target="_blank">
+                    <button class="btn-buy" style="border-radius:50px;padding:0.9rem;width:100%;">View on Map</button>
+                </a>
+            </div>
+        </div>
+
+        <!-- MAP -->
+        <h2 class="section-title">📍 Nearby Fertilizer Stores</h2>
+        <div class="map-box">
+            <iframe id="mapFrame" width="100%" height="450" style="border:0"
+                src="https://www.google.com/maps?q=fertilizer+store+near+me&output=embed" loading="lazy"></iframe>
+        </div>
+
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 Your Cart</h2>
+            <button class="cart-close" onclick="closeCart()">×</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty">
+                <div class="empty-icon">🛒</div>
+                <p>Your cart is empty.<br>Add some products!</p>
+            </div>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-summary">
+                <div class="summary-row"><span>Items</span><span id="totalItems">0</span></div>
+                <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+                <div class="summary-row"><span>Delivery</span><span style="color:#56ab2f;font-weight:700;">FREE</span></div>
+                <div class="summary-row total"><span>Total</span><span id="grandTotal">₹0</span></div>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">✅ Place Order</button>
+            <button class="clear-btn" onclick="clearCart()">🗑️ Clear Cart</button>
+        </div>
+    </div>
+
+    <!-- BUY NOW POPUP -->
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <span class="close" onclick="closePopup()">×</span>
+            <img id="pimg">
+            <h2 id="pname"></h2>
+            <p id="pinfo"></p>
+            <label><b>Quantity:</b></label>
+            <input type="number" id="qty" value="1" min="1" oninput="updatePrice()">
+            <div class="popup-price" id="pprice"></div>
+            <div class="popup-btns">
+                <button class="popup-buy-btn" onclick="placeOrder()">🛒 Buy Now</button>
+                <button class="popup-addcart-btn" onclick="addToCartFromPopup()">+ Add to Cart</button>
+            </div>
+            <p id="successMsg" style="display:none; margin-top:1rem; color:#56ab2f; font-weight:bold; text-align:center; font-size:1.1rem;">
+                ✅ Order Successfully Placed!
+            </p>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <h3>🌿 Smart Agro</h3>
+        <p>Empowering Farmers Through Technology</p>
+        <span>© 2025 Smart Agro | Academic Project</span>
+    </footer>
+
+    <script>
+        let cart = [];
+        let basePrice = 0;
+        let currentPopupItem = null;
+
+        function toggleMenu() {
+            const nav = document.querySelector('.nav-links');
+            const menu = document.querySelector('.menu-toggle');
+            nav.classList.toggle('active');
+            menu.style.display = nav.classList.contains('active') ? 'none' : 'block';
+        }
+
+        // ============ CART ============
+        function addToCart(name, price, img) {
+            const existing = cart.find(i => i.name === name);
+            if (existing) { existing.qty++; }
+            else { cart.push({ name, price, img, qty: 1 }); }
+            updateCartUI();
+            showToast('✅ ' + name + ' added to cart!');
+        }
+
+        function addToCartFromPopup() {
+            if (!currentPopupItem) return;
+            const qty = parseInt(document.getElementById('qty').value) || 1;
+            const existing = cart.find(i => i.name === currentPopupItem.name);
+            if (existing) { existing.qty += qty; }
+            else { cart.push({ name: currentPopupItem.name, price: currentPopupItem.price, img: currentPopupItem.img, qty }); }
+            updateCartUI();
+            showToast('✅ ' + currentPopupItem.name + ' ×' + qty + ' added to cart!');
+            closePopup();
+            openCart();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cartCount').textContent = totalQty;
+
+            const cartItemsEl = document.getElementById('cartItems');
+            const cartFooter = document.getElementById('cartFooter');
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty.<br>Add some products!</p></div>';
+                cartFooter.style.display = 'none';
+                return;
+            }
+
+            cartFooter.style.display = 'block';
+            cartItemsEl.innerHTML = cart.map((item, idx) => `
+                <div class="cart-item">
+                    <img class="cart-item-img" src="${item.img}" onerror="this.src='https://via.placeholder.com/65?text=IMG'">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">₹${item.price} each</div>
+                        <div class="cart-item-subtotal">Subtotal: ₹${item.price * item.qty}</div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+                            <span class="qty-display">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeItem(${idx})">🗑️</button>
+                </div>
+            `).join('');
+
+            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('subtotal').textContent = '₹' + subtotal;
+            document.getElementById('grandTotal').textContent = '₹' + subtotal;
+        }
+
+        function changeQty(idx, delta) {
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function removeItem(idx) {
+            cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            showToast('✅ Order Placed Successfully! Thank you 🌾');
+            cart = [];
+            updateCartUI();
+            closeCart();
+        }
+
+        function openCart() {
+            document.getElementById('cartSidebar').classList.add('active');
+            document.getElementById('cartOverlay').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartSidebar').classList.remove('active');
+            document.getElementById('cartOverlay').classList.remove('active');
+        }
+
+        // ============ POPUP ============
+        function openPopup(name, price, info, details, img) {
+            document.getElementById("popup").style.display = "flex";
+            document.getElementById("pimg").src = img;
+            document.getElementById("pname").innerText = name;
+            document.getElementById("pinfo").innerText = info + "\n" + details;
+            basePrice = parseInt(price.replace("₹", ""));
+            currentPopupItem = { name, price: basePrice, img };
+            document.getElementById("qty").value = 1;
+            document.getElementById("successMsg").style.display = "none";
+            updatePrice();
+        }
+
+        function updatePrice() {
+            const qty = document.getElementById("qty").value;
+            document.getElementById("pprice").innerText = "Estimated Price: ₹" + (basePrice * qty);
+        }
+
+        function closePopup() {
+            document.getElementById("popup").style.display = "none";
+        }
+
+        function placeOrder() {
+            document.getElementById("successMsg").style.display = "block";
+            setTimeout(() => {
+                document.getElementById("popup").style.display = "none";
+                document.getElementById("successMsg").style.display = "none";
+            }, 2000);
+        }
+
+        // ============ TOAST ============
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ============ GEOLOCATION ============
+        navigator.geolocation.getCurrentPosition(pos => {
+            document.getElementById("mapFrame").src =
+                `https://www.google.com/maps?q=fertilizer+store+near+me&ll=${pos.coords.latitude},${pos.coords.longitude}&z=14&output=embed`;
+        });
+    </script>
+
+</body>
+</html>

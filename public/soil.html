@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Sensor Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            min-height: 100vh;
+        }
+
+        /* HEADER - from index.html */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(86, 171, 47, 0.2);
+            border-bottom: 3px solid #56ab2f;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2d5016;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #56ab2f, #a8e063);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-links a:hover {
+            color: #56ab2f;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .login-icon {
+            cursor: pointer;
+            font-size: 1rem;
+            color: #2d5016;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .login-icon::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #56ab2f, #a8e063);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .login-icon:hover {
+            color: #56ab2f;
+        }
+
+        .login-icon:hover::after {
+            width: 100%;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #2d5016;
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                background: white;
+                margin-top: 1rem;
+                border-radius: 15px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            }
+
+            .nav-links.active {
+                display: block;
+            }
+
+            .nav-links a,
+            .login-icon {
+                display: block;
+                padding: 0.8rem;
+                text-align: center;
+            }
+
+            .header {
+                flex-direction: row;
+            }
+
+            .menu-toggle {
+                position: absolute;
+                right: 5%;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .data-display {
+            margin: 20px 0;
+            min-height: 80px;
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .data-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-label {
+            font-size: 1.05rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .data-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .status-wet {
+            color: #28a745;
+            text-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+        }
+
+        .status-dry {
+            color: #dc3545;
+            text-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #56ab2f 0%, #2d5016 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4a9228 0%, #1e3a0f 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(86, 171, 47, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            padding: 14px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            margin-top: 12px;
+            display: none;
+            border-left: 4px solid #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            animation: pulse 1.5s infinite;
+        }
+
+        .auto-refresh-control {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .auto-refresh-control label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 1.05rem;
+            color: #333;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .auto-refresh-control input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .timestamp {
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            font-weight: 500;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (min-width: 768px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .auto-refresh-control {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.3rem;
+            }
+
+            .data-value {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR from index.html -->
+<header class="header">
+    <div class="logo">🌱 Smart Agro</div>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="disease.html">Plant Disease Detection</a>
+        <a href="weather.html">Weather Advisory</a>
+        <a href="soil.html">Soil & Moisture</a>
+        <a href="govt-schemes.html">Govt Schemes</a>
+        <a href="contact.html">Contact Us</a>
+
+    </nav>
+</header>
+
+<!-- Main Content -->
+<div class="container">
+    <header>
+        <h1>🌾 Farm Sensor Dashboard</h1>
+        <p>Real-time monitoring of soil and environmental conditions</p>
+    </header>
+
+    <div class="auto-refresh-control">
+        <label>
+            <input type="checkbox" id="autoRefresh">
+            Auto-refresh every 5 seconds
+        </label>
+        <div class="timestamp" id="lastUpdate"></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Soil Moisture Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Soil Moisture</h2>
+                <span class="card-icon">💧</span>
+            </div>
+            <div class="data-display" id="soilDisplay">
+                <p class="loading">Click the button to fetch data</p>
+            </div>
+            <button class="btn btn-primary" onclick="fetchSoilData()">
+                Get Soil Status
+            </button>
+            <div class="error-message" id="soilError"></div>
+        </div>
+
+        <!-- DHT22 Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Temperature & Humidity</h2>
+                <span class="card-icon">🌡️</span>
+            </div>
+            <div class="data-display" id="dhtDisplay">
+                <p class="loading">Click the button to fetch data</p>
+            </div>
+            <button class="btn btn-primary" onclick="fetchDHTData()">
+                Get DHT22 Data
+            </button>
+            <div class="error-message" id="dhtError"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const PI_URL = "http://raspberrypi.local:5000";
+    let autoRefreshInterval = null;
+
+    // Navbar toggle
+    function toggleMenu() {
+        const nav = document.querySelector('.nav-links');
+        const menu = document.querySelector('.menu-toggle');
+        nav.classList.toggle('active');
+        if (nav.classList.contains('active')) {
+            menu.style.display = 'none';
+        } else {
+            menu.style.display = 'block';
+        }
+    }
+
+    // Login modal placeholder (add your modal HTML if needed)
+    function openModal() {
+        alert('Login modal — wire up your modal here.');
+    }
+
+    async function fetchSoilData() {
+        const display = document.getElementById('soilDisplay');
+        const errorDiv = document.getElementById('soilError');
+        display.innerHTML = '<p class="loading">Loading...</p>';
+        errorDiv.style.display = 'none';
+        try {
+            const response = await fetch(`${PI_URL}/soil`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const data = await response.json();
+            const statusClass = data.soil === 'WET' ? 'status-wet' : 'status-dry';
+            const icon = data.soil === 'WET' ? '💧' : '🏜️';
+            display.innerHTML = `
+                <div class="data-item">
+                    <span class="data-label">Soil Status</span>
+                    <span class="data-value ${statusClass}">${icon} ${data.soil}</span>
+                </div>`;
+            updateTimestamp();
+        } catch (error) {
+            display.innerHTML = '<p class="loading">Failed to load data</p>';
+            errorDiv.textContent = `Error: ${error.message}. Please check if the Raspberry Pi is online and the URL is correct.`;
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    async function fetchDHTData() {
+        const display = document.getElementById('dhtDisplay');
+        const errorDiv = document.getElementById('dhtError');
+        display.innerHTML = '<p class="loading">Loading...</p>';
+        errorDiv.style.display = 'none';
+        try {
+            const response = await fetch(`${PI_URL}/dht`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const data = await response.json();
+            display.innerHTML = `
+                <div class="data-item">
+                    <span class="data-label">Temperature</span>
+                    <span class="data-value">🌡️ ${data.temperature.toFixed(1)}°C</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Humidity</span>
+                    <span class="data-value">💦 ${data.humidity.toFixed(1)}%</span>
+                </div>`;
+            updateTimestamp();
+        } catch (error) {
+            display.innerHTML = '<p class="loading">Failed to load data</p>';
+            errorDiv.textContent = `Error: ${error.message}. Please check if the Raspberry Pi is online and the URL is correct.`;
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    async function fetchAllData() {
+        const soilDisplay = document.getElementById('soilDisplay');
+        const dhtDisplay = document.getElementById('dhtDisplay');
+        const soilError = document.getElementById('soilError');
+        const dhtError = document.getElementById('dhtError');
+        soilDisplay.innerHTML = '<p class="loading">Loading...</p>';
+        dhtDisplay.innerHTML = '<p class="loading">Loading...</p>';
+        soilError.style.display = 'none';
+        dhtError.style.display = 'none';
+        try {
+            const response = await fetch(`${PI_URL}/all`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const data = await response.json();
+            const statusClass = data.soil === 'WET' ? 'status-wet' : 'status-dry';
+            const icon = data.soil === 'WET' ? '💧' : '🏜️';
+            soilDisplay.innerHTML = `
+                <div class="data-item">
+                    <span class="data-label">Soil Status</span>
+                    <span class="data-value ${statusClass}">${icon} ${data.soil}</span>
+                </div>`;
+            dhtDisplay.innerHTML = `
+                <div class="data-item">
+                    <span class="data-label">Temperature</span>
+                    <span class="data-value">🌡️ ${data.temperature.toFixed(1)}°C</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Humidity</span>
+                    <span class="data-value">💦 ${data.humidity.toFixed(1)}%</span>
+                </div>`;
+            updateTimestamp();
+        } catch (error) {
+            const msg = `Error: ${error.message}. Please check if the Raspberry Pi is online and the URL is correct.`;
+            soilDisplay.innerHTML = '<p class="loading">Failed to load data</p>';
+            dhtDisplay.innerHTML = '<p class="loading">Failed to load data</p>';
+            soilError.textContent = msg;
+            dhtError.textContent = msg;
+            soilError.style.display = 'block';
+            dhtError.style.display = 'block';
+        }
+    }
+
+    function updateTimestamp() {
+        const timestampDiv = document.getElementById('lastUpdate');
+        const now = new Date();
+        timestampDiv.textContent = `Last updated: ${now.toLocaleTimeString()}`;
+    }
+
+    document.getElementById('autoRefresh').addEventListener('change', function () {
+        if (this.checked) {
+            fetchAllData();
+            autoRefreshInterval = setInterval(fetchAllData, 5000);
+        } else {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+    });
+
+    window.addEventListener('beforeunload', function () {
+        if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+    });
+</script>
+
+</body>
+</html>
